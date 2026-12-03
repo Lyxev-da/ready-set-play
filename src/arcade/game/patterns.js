@@ -75,6 +75,12 @@ function isPrime(v) {
  * suppressed. The multipliers stack into one rarity score.
  */
 export function analyze(d) {
+    if (d.length === 12 && d.every((digit) => digit === '∞')) {
+        return {
+            digits: d, rarity: INFINITY_SCORE, tier: 11,
+            hits: [{ id: 'infinity', label: 'INFINITY', idx: Array.from({ length: 12 }, (_, i) => i), mult: INFINITY_SCORE, grade: 11 }],
+        };
+    }
     const n = d.length;
     const hits = [];
     const all = range(0, n - 1);
@@ -197,10 +203,15 @@ export function finalMats(a) {
             m[i] = a.tier;
     return m;
 }
-export const toDigits = (s) => s.split('').map(Number);
+export const INFINITY_NUMBER = '∞'.repeat(12);
+// A finite wire value keeps JSON saves, sorting, payouts and animated counters valid.
+export const INFINITY_SCORE = 1e30;
+export const isRollNumber = (s) => typeof s === 'string' && (/^\d{4,12}$/.test(s) || s === INFINITY_NUMBER);
+export const toDigits = (s) => s.split('').map((digit) => digit === '∞' ? digit : Number(digit));
 /** Strongest verified number; not a claim of an exhaustive global maximum. */
 export const BEST_VERIFIED_NUMBER = '177771177771';
 export const bestVerifiedRoll = () => analyze(toDigits(BEST_VERIFIED_NUMBER));
+export const infinityRoll = () => analyze(toDigits(INFINITY_NUMBER));
 export const FAIR = { repeat: 0, mirror: 0 };
 function draw(i, d, n, dice) {
     if (dice.repeat + dice.mirror > 0) {

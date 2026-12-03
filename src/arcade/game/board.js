@@ -2,7 +2,7 @@ import { useSyncExternalStore } from 'react';
 import { schnorr } from '@noble/curves/secp256k1';
 import { sha256 } from '@noble/hashes/sha256';
 import { bytesToHex, hexToBytes, utf8ToBytes } from '@noble/hashes/utils';
-import { analyze, toDigits } from './patterns';
+import { analyze, isRollNumber, toDigits } from './patterns';
 import { DEV_NAME, accountSecret, isDevAccount, loadProfile } from './accounts';
 /**
  * The global leaderboard.
@@ -43,7 +43,6 @@ const D_ACCT = `${BOARD_NS}:acct`;
 const D_ROW = { normal: `${BOARD_NS}:row:normal`, hardcore: `${BOARD_NS}:row:hardcore` };
 const ALL_D = [D_ACCT, D_ROW.normal, D_ROW.hardcore];
 const NAME_RE = /^[a-z0-9_]{3,16}$/;
-const DIGITS_RE = /^\d{4,12}$/;
 const HEX64 = /^[0-9a-f]{64}$/;
 const HEX128 = /^[0-9a-f]{128}$/;
 const MIN_SINCE = 1_700_000_000;
@@ -130,7 +129,7 @@ function parse(raw) {
         return { ...base, type: 'acct', mode: null, off: false, digits: '', rolls: 0, at: 0 };
     if (c.off === true)
         return { ...base, type: 'row', mode, off: true, digits: '', rolls: 0, at: 0 };
-    if (typeof c.digits !== 'string' || !DIGITS_RE.test(c.digits))
+    if (!isRollNumber(c.digits))
         return null;
     const rolls = typeof c.rolls === 'number' && Number.isFinite(c.rolls) ? Math.min(1e12, Math.max(1, Math.floor(c.rolls))) : 1;
     const at = typeof c.at === 'number' && Number.isFinite(c.at) ? c.at : e.created_at * 1000;
@@ -407,7 +406,7 @@ function prepareOwn(account) {
         }
         const save = loadProfile(account, mode);
         const top = save.best[0];
-        const mine = top && DIGITS_RE.test(top.digits) ? top : null;
+        const mine = top && isRollNumber(top.digits) ? top : null;
         const listed = live ? score(live.digits).rarity : 0;
         const best = mine ? score(mine.digits).rarity : 0;
         let digits = '';

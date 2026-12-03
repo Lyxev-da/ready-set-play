@@ -944,6 +944,8 @@ button {
 .best-roll-row {
   display: flex;
   justify-content: center;
+  flex-wrap: wrap;
+  gap: 8px;
   margin-top: 8px;
 }
 

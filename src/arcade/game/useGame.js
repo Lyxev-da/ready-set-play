@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { analyze, bestVerifiedRoll, finalMats, flipDigit, rollBest, tierOf, TIERS, toDigits } from './patterns';
+import { analyze, bestVerifiedRoll, infinityRoll, finalMats, flipDigit, rollBest, tierOf, TIERS, toDigits } from './patterns';
 import { forgeTier } from './forge';
 import { applyDaily, applyNudge, applyRoll, CHARM_ROLLS, dailyReady, digitsOf, effectiveLuck, applyDevGrant, autoDelay, evolveUpgrade, canNudge, isCharged, isUpgradeAvailable, loadedDice, loadSave, questDone, QUESTS, questsNewlyDone, speedOf, storeSave, UPGRADES, } from './state';
 import { sfx } from './sfx';
@@ -37,10 +37,10 @@ const blankView = (n) => ({
 });
 /** On reload, put the player's last roll back on the wall. */
 function restoredView(s) {
-    const n = digitsOf(s);
     const last = s.recent[0];
-    if (!last || last.digits.length !== n)
-        return blankView(n);
+    if (!last)
+        return blankView(digitsOf(s));
+    const n = last.digits.length;
     const a = analyze(toDigits(last.digits));
     return { ...blankView(n), phase: 'done', digits: a.digits, locked: n, mats: finalMats(a), hits: a.hits, rarity: a.rarity, tier: a.tier };
 }
@@ -398,6 +398,10 @@ export function useGame(mode, saveKey) {
         if (busyRef.current) return;
         void roll(bestVerifiedRoll());
     }, [roll]);
+    const rollInfinityNumber = useCallback(() => {
+        if (busyRef.current) return;
+        void roll(infinityRoll());
+    }, [roll]);
     const viewRef = useRef(view);
     viewRef.current = view;
     /**
@@ -636,6 +640,7 @@ export function useGame(mode, saveKey) {
         stage,
         roll: rollRef,
         rollBestNumber,
+        rollInfinityNumber,
         nudge,
         buy,
         evolve,

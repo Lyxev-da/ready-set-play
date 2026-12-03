@@ -1,4 +1,4 @@
-import { FAIR, SECRET_IDS, TIERS } from './patterns';
+import { FAIR, isRollNumber, SECRET_IDS, TIERS } from './patterns';
 import { fmt } from './format';
 /** Highest level each upgrade family can reach before it can evolve. */
 export const UP_MAX = {
@@ -79,7 +79,7 @@ const cleanEntry = (v) => {
     if (!v || typeof v !== 'object')
         return null;
     const e = v;
-    const digits = /^\d{4,12}$/.test(String(e.digits)) ? String(e.digits) : null;
+    const digits = isRollNumber(e.digits) ? e.digits : null;
     if (!digits)
         return null;
     const rarity = clampNum(e.rarity, 1, 1e30, 1);

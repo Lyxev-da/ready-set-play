@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { PATTERNS, TIERS } from '../game/patterns';
 import { EVOLVE_MAX, EVOLVE_NAMES, evolveIconFor, familyName, digitsOf, UPGRADE_GROUPS, QUESTS, upTierOf, upgradesFor, } from '../game/state';
 import { boardPubkey, setDevPublish, syncBoard, useBoard } from '../game/board';
-import { fmt, fmtShort } from '../game/format';
+import { fmt, fmtRarity, fmtShort } from '../game/format';
 import { MiniNumber } from './Tile';
 import { PixelIcon } from './PixelIcon';
 import { Txt } from './Txt';
@@ -301,7 +301,7 @@ function Vault({ save, account, saveNotice, onSwitchMode, onExportSave, onImport
         </div>
         <div>
           <dt>BEST</dt>
-          <dd>{top ? `×${fmt(top.rarity)}` : '-'}</dd>
+          <dd>{top ? `×${fmtRarity(top.rarity)}` : '-'}</dd>
         </div>
         <div>
           <dt>EARNED</dt>
@@ -316,7 +316,7 @@ function Vault({ save, account, saveNotice, onSwitchMode, onExportSave, onImport
               <MiniNumber digits={r.digits}/>
               <span className={`roll-tier t-${r.tier}`}>
                 {TIERS[r.tier].name}
-                <small>×{fmt(r.rarity)}</small>
+                <small>×{fmtRarity(r.rarity)}</small>
               </span>
             </li>))}
         </ol>)}
@@ -327,7 +327,7 @@ function Vault({ save, account, saveNotice, onSwitchMode, onExportSave, onImport
               <MiniNumber digits={r.digits}/>
               <span className={`roll-tier t-${r.tier}`}>
                 {TIERS[r.tier].name}
-                <small>×{fmt(r.rarity)}</small>
+                <small>×{fmtRarity(r.rarity)}</small>
               </span>
             </li>))}
         </ul>)}
@@ -370,8 +370,8 @@ function BoardLine({ row, rank, isMe }) {
         </span>
       </div>
       <div className="board-score">
-        <b className={`t-${row.tier}`}>×{fmt(row.rarity)}</b>
-        <small className={`t-${row.tier}`}>{TIERS[row.tier].name}</small>
+        <b className={`t-${row.tier}`}>×{fmtRarity(row.rarity)}</b>
+        <small className={`t-${row.tier}`}>{row.digits.includes('∞') ? 'INFINITY' : TIERS[row.tier].name}</small>
         <span>
           {fmtShort(row.rolls)} {row.rolls === 1 ? 'roll' : 'rolls'}
         </span>
@@ -386,6 +386,12 @@ function Leaderboard({ save, account, onSwitchMode }) {
             void syncBoard(account);
     }, [account]);
     if (!account) {
+        const localBest = save.best[0];
+        if (localBest) return <>
+          <p className="board-me">DEVICE LOCAL · GUEST</p>
+          <ol className="board" aria-label="Local leaderboard"><BoardLine row={{ ...localBest, name: 'GUEST', tag: '', dev: false, rolls: save.rolls }} rank={1} isMe /></ol>
+          <Button variant="arcade" size="arcade" type="button" className="btn btn-gold" onClick={onSwitchMode}>OPEN ACCOUNT SCREEN</Button>
+        </>;
         return (<div className="leaderboard-lock">
         <PixelIcon name="lock" size={4}/>
         <h3>ACCOUNTS ONLY</h3>

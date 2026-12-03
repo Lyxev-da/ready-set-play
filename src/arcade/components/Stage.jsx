@@ -4,10 +4,10 @@ import { Fx } from '../game/fx';
 import { TIERS, tierOf } from '../game/patterns';
 import { baseLuck, chargeEvery, effectiveLuck, isCharged, nudgeCap, nudgeEvery } from '../game/state';
 import { useCountUp } from '../game/useCountUp';
-import { fmt } from '../game/format';
+import { fmt, fmtRarity } from '../game/format';
 import { Tile } from './Tile';
 import { PixelIcon } from './PixelIcon';
-export function Stage({ view, save, busy, canNudge, api, onRoll, onBestRoll, onNudge, onAuto, onShop }) {
+export function Stage({ view, save, busy, canNudge, api, onRoll, onBestRoll, onInfinityRoll, onNudge, onAuto, onShop }) {
     const root = useRef(null);
     const inner = useRef(null);
     const back = useRef(null);
@@ -140,7 +140,7 @@ export function Stage({ view, save, busy, canNudge, api, onRoll, onBestRoll, onN
     const charged = !hard && isCharged(save);
     const luck = effectiveLuck(save);
     const boosted = !hard && luck > baseLuck(save);
-    const nudgeable = canNudge && done && !busy;
+    const nudgeable = canNudge && done && !busy && !view.digits.includes('∞');
     const isTouch = typeof window !== 'undefined' && window.matchMedia('(hover: none)').matches;
     const pot = Math.max(1, nudgeCap(save));
     const hasAuto = save.up.auto > 0;
@@ -187,7 +187,7 @@ export function Stage({ view, save, busy, canNudge, api, onRoll, onBestRoll, onN
             {view.hits.map((h, i) => (<li key={`${view.id}-${i}`} className={`chip t-${h.grade}`}>
                 <span>{h.label}</span>
                 {h.note && <small>{h.note}</small>}
-                <b>×{fmt(h.mult)}</b>
+                <b>×{fmtRarity(h.mult)}</b>
               </li>))}
             {done && view.hits.length === 0 && <li className="chip chip-none">NO PATTERN</li>}
           </ul>
@@ -245,6 +245,7 @@ export function Stage({ view, save, busy, canNudge, api, onRoll, onBestRoll, onN
             <Button variant="arcade" size="arcade" type="button" className="btn btn-sm btn-gold" disabled={busy} onClick={onBestRoll} aria-label="Roll best number">
               <PixelIcon name="star" size={2}/> ROLL BEST NUMBER
             </Button>
+            <Button variant="arcade" size="arcade" type="button" className="btn btn-sm btn-gold" disabled={busy} onClick={onInfinityRoll} aria-label="Roll infinity number">∞ INFINITY ROLL</Button>
           </div>
           <p className="key-hint">
             <kbd>SPACE</kbd> to roll · press again to skip
@@ -275,7 +276,7 @@ function Banner({ view }) {
       <div className="np-slot">
         {done ? (<div key={view.id} className={`np-anim${view.id ? ' slam' : ''}`}>
             <h2 className={`nameplate mat-${tier}${tier >= 4 ? ' wide' : ''}`}>
-              <span>{TIERS[tier].name}</span>
+              <span>{view.digits.includes('∞') ? 'INFINITY' : TIERS[tier].name}</span>
             </h2>
           </div>) : (<span className={`rolling${view.phase === 'dark' ? ' is-alert' : ''}`}>
             {view.phase === 'dark' ? '! ! !' : view.charged ? 'CHARGED ROLL' : view.phase === 'scan' ? 'READING' : 'ROLLING'}
@@ -284,7 +285,7 @@ function Banner({ view }) {
 
       <div className={`rarity t-${liveTier}`}>
         <small>RARITY</small>
-        <span>×{fmt(shown)}</span>
+        <span>×{fmtRarity(shown)}</span>
       </div>
 
       <div className="reward-line">

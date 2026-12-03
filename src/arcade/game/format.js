@@ -5,6 +5,8 @@ const UNITS = [
     [1e9, 'B'],
     [1e6, 'M'],
 ];
+/** Infinity is stored as a finite sentinel so saves and signed records survive JSON. */
+export const fmtRarity = (n) => n === 1e30 ? '∞' : fmt(n);
 /** Full number up to a million, then abbreviated (1.25M, 7.77B…). */
 export function fmt(n) {
     if (!Number.isFinite(n))

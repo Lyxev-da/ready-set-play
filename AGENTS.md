@@ -32,3 +32,4 @@ use the editor.
 ## Game integration
 - Keep the supplied arcade engine under `src/arcade` and mount it through a client-only lazy import at `/`, because its canvas, audio, and device storage require a browser.
 - Preserve the supplied JavaScript engine without enabling JavaScript type checking; use the target project's pinned TanStack dependencies.
+- Route special-number buttons through the existing roll pipeline; encode infinity with a finite score sentinel and validate its exact glyph string so saves and signed leaderboard records remain JSON-safe.
