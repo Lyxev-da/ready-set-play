@@ -4,6 +4,7 @@ import { forgeTier } from './forge';
 import { applyDaily, applyNudge, applyRoll, CHARM_ROLLS, dailyReady, digitsOf, effectiveLuck, applyDevGrant, autoDelay, evolveUpgrade, canNudge, isCharged, isUpgradeAvailable, loadedDice, loadSave, questDone, QUESTS, questsNewlyDone, speedOf, storeSave, UPGRADES, } from './state';
 import { sfx } from './sfx';
 import { fmt } from './format';
+import { currentWeather, rollMutation } from './weather';
 const IDLE_LIGHT = '#ff9a55';
 /** How long auto-roll lingers on a result, per tier. */
 const HOLD = [420, 620, 950, 1500, 2600, 3600, 4600, 5600, 6600, 7200, 8000, 8800];
@@ -34,6 +35,7 @@ const blankView = (n) => ({
     nudgeIdx: -1,
     nudgeFlash: 0,
     nudgeOk: false,
+    mutation: null,
 });
 /** On reload, put the player's last roll back on the wall. */
 function restoredView(s) {
@@ -226,15 +228,19 @@ export function useGame(mode, saveKey) {
         forceRef.current = null;
         if (forcing)
             setForcedTier(null);
+        // The sky can lend this roll a mutation. It multiplies luck only, so the
+        // digits (and therefore the leaderboard) are still honestly rolled.
+        const mutation = chosen || forcing ? null : rollMutation(currentWeather());
+        const luck = effectiveLuck(s) * (mutation?.luck ?? 1);
         const res = chosen ?? (forcing
             ? forcing.n === n
                 ? forcing.analysis
                 : forgeTier(n, forcing.tier).analysis
-            : rollBest(n, effectiveLuck(s), loadedDice(s)));
+            : rollBest(n, luck, loadedDice(s)));
         const sp = speedOf(s);
         const id = ++rollId.current;
         const showy = () => !skipRef.current;
-        setView({ ...blankView(n), id, phase: 'spin', digits: res.digits, charged });
+        setView({ ...blankView(n), id, phase: 'spin', digits: res.digits, charged, mutation });
         api.fx?.setStars(false);
         api.fx?.setRain(false);
         api.fx?.setLight(charged ? '#ffd04a' : IDLE_LIGHT, charged ? 0.5 : 0.3, charged ? 0.35 : 0);
@@ -379,6 +385,14 @@ export function useGame(mode, saveKey) {
         }));
         celebrate(tier, n, s.fxOn);
         sfx.tier(tier);
+        if (mutation && s.fxOn) {
+            // A small weather-coloured flourish so a mutated roll reads as an event.
+            const [mx, my] = api.tilePos(Math.floor(n / 2));
+            api.fx?.spark(mx, my, mutation.accent, 12 + Math.round(mutation.luck * 7));
+            api.fx?.ring(mx, my, mutation.accent2, 90, 1);
+            if (mutation.luck >= 2.5)
+                api.fx?.confetti([mutation.accent, mutation.accent2, '#ffffff'], 20);
+        }
         if (tier >= 2)
             window.setTimeout(() => sfx.coin(), 420);
         news.newPatterns.slice(0, 2).forEach((name) => toast({ kind: 'new', title: 'NEW PATTERN', text: name }));

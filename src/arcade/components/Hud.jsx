@@ -2,9 +2,10 @@ import { Button } from '@/components/ui/button';
 import { dailyReady } from '../game/state';
 import { useCountUp } from '../game/useCountUp';
 import { fmt, fmtShort } from '../game/format';
+import { formatClock, useWeather } from '../game/weather';
 import { PixelIcon } from './PixelIcon';
 import { Txt } from './Txt';
-export function Hud({ save, accountName, isAdmin, onGift, onMute, onMode }) {
+export function Hud({ save, accountName, isAdmin, onGift, onMute, onMode, onSky }) {
     const hard = save.mode === 'hardcore';
     const coins = useCountUp(save.coins, 450);
     const gift = dailyReady(save);
@@ -29,6 +30,8 @@ export function Hud({ save, accountName, isAdmin, onGift, onMute, onMode }) {
           <span>{hard ? 'HARDCORE' : 'STANDARD'}</span>
         </Button>
 
+        <WeatherChip onOpen={onSky}/>
+
         <div className="stat" role="img" aria-label={`${fmt(save.coins)} coins`}>
           <PixelIcon name="coin" size={2}/>
           <span>{fmtShort(coins)}</span>
@@ -47,6 +50,18 @@ export function Hud({ save, accountName, isAdmin, onGift, onMute, onMode }) {
         </Button>
       </div>
     </header>);
+}
+/** Live sky chip: icon, name and a countdown to the next shift. */
+function WeatherChip({ onOpen }) {
+    const wx = useWeather();
+    const w = wx.weather;
+    const clock = formatClock(wx.remainingMs);
+    const chance = Math.round(w.mutationChance * 100);
+    return (<Button variant="arcade" size="arcade" type="button" className={`btn btn-sm weather-chip wx-${w.kind}${wx.remainingMs <= 60_000 ? ' is-soon' : ''}`} onClick={onOpen} title={`${w.name} · ${chance}% mutation chance · shifts in ${clock}`} aria-label={`Weather: ${w.name}. ${chance}% mutation chance. Shifts in ${clock}. Open the sky forecast.`}>
+      <PixelIcon name={w.icon} size={2}/>
+      <span className="weather-chip-name">{w.name}</span>
+      <b className="weather-chip-time">{clock}</b>
+    </Button>);
 }
 export function Toasts({ toasts, onPick }) {
     return (<div className="toasts" role="status" aria-live="polite">

@@ -5,8 +5,10 @@ import { Fx } from '../game/fx';
 import { loadProfile, hasProfile, } from '../game/accounts';
 import { fmt, fmtShort } from '../game/format';
 import { TIERS } from '../game/patterns';
+import { formatClock, useWeather } from '../game/weather';
 import { PixelIcon } from './PixelIcon';
 import { Txt } from './Txt';
+import { WeatherLayer } from './WeatherLayer';
 const INFO = {
     normal: {
         mode: 'normal',
@@ -18,20 +20,22 @@ const INFO = {
             { ok: true, text: 'Loaded dice, lucky nudges, streaks and coin boosts' },
             { ok: true, text: 'Daily ×2 luck charm' },
             { ok: true, text: 'Auto-roll and extra digit slots' },
-            { ok: true, text: 'All 26 patterns and 9 tiers' },
+            { ok: true, text: 'Time-based skies and luck mutations' },
+            { ok: true, text: `All 26 patterns and ${TIERS.length} tiers` },
         ],
     },
     hardcore: {
         mode: 'hardcore',
         name: 'HARDCORE',
         eyebrow: 'PURE RAW LUCK',
-        desc: 'Nothing boosts your odds. Luck is sealed at ×1.00, so every rare number is earned by the dice alone.',
+        desc: 'Nothing you buy boosts your odds. Luck is sealed at ×1.00 — only the sky can bend the dice.',
         plate: 'mat-5',
         rules: [
             { ok: false, text: 'No luck upgrades' },
             { ok: false, text: 'No charms or charge bonuses' },
             { ok: false, text: 'No coin or speed boosts' },
             { ok: true, text: 'Only digit slots and auto-roll for sale' },
+            { ok: true, text: 'Weather mutations can still strike' },
         ],
     },
 };
@@ -68,6 +72,7 @@ export function StartScreen({ account, onAuthChanged, onPick }) {
     return (<div className="start" ref={root}>
       <canvas ref={back} className="fx-canvas" aria-hidden="true"/>
       <div className="start-scrim" aria-hidden="true"/>
+      <WeatherLayer/>
       <div className="start-inner">
         <AccountPanel account={account} onAuthChanged={onAuthChanged}/>
         <header className="start-head">
@@ -83,6 +88,7 @@ export function StartScreen({ account, onAuthChanged, onPick }) {
           <p className="start-sub">
             Roll a number. Every pattern hiding in its digits stacks the rarity. Decide how much help you get.
           </p>
+          <StartWeather/>
         </header>
 
         <div className="modes">
@@ -95,6 +101,17 @@ export function StartScreen({ account, onAuthChanged, onPick }) {
       </div>
       <canvas ref={front} className="fx-canvas fx-front" aria-hidden="true"/>
     </div>);
+}
+/** Compact live sky line under the title. */
+function StartWeather() {
+    const wx = useWeather();
+    const w = wx.weather;
+    return (<p className={`start-weather wx-${w.kind}`} aria-label={`Current weather: ${w.name}. ${Math.round(w.mutationChance * 100)}% mutation chance. Next shift in ${formatClock(wx.remainingMs)}.`}>
+      <PixelIcon name={w.icon} size={2}/>
+      <b>{w.name}</b>
+      <span>{Math.round(w.mutationChance * 100)}% MUTATION</span>
+      <i>NEXT SHIFT {formatClock(wx.remainingMs)}</i>
+    </p>);
 }
 function ModeCard({ info, save, made, onPick, }) {
     const hard = info.mode === 'hardcore';

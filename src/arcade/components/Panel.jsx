@@ -4,11 +4,13 @@ import { PATTERNS, TIERS } from '../game/patterns';
 import { EVOLVE_MAX, EVOLVE_NAMES, evolveIconFor, familyName, digitsOf, UPGRADE_GROUPS, QUESTS, upTierOf, upgradesFor, } from '../game/state';
 import { boardPubkey, setDevPublish, syncBoard, useBoard } from '../game/board';
 import { fmt, fmtRarity, fmtShort } from '../game/format';
+import { formatClock, useWeather, WEATHER_WINDOW_MS } from '../game/weather';
 import { MiniNumber } from './Tile';
 import { PixelIcon } from './PixelIcon';
 import { Txt } from './Txt';
 const TABS = [
     { id: 'shop', label: 'SHOP', title: 'UPGRADES', icon: 'up' },
+    { id: 'sky', label: 'SKY', title: 'THE SKY', icon: 'wxClear' },
     { id: 'dex', label: 'DEX', title: 'NUMBER DEX', icon: 'book' },
     { id: 'quests', label: 'QUESTS', title: 'QUESTS', icon: 'star' },
     { id: 'vault', label: 'VAULT', title: 'VAULT', icon: 'trophy' },
@@ -59,6 +61,7 @@ export function Panel({ save, tab, open, account, isAdmin, saveNotice, onTab, on
           </div>
           <div className="panel-scroll">
             {tab === 'shop' && <Shop save={save} onBuy={onBuy} onEvolve={onEvolve}/>}
+            {tab === 'sky' && <Sky/>}
             {tab === 'dex' && <Dex save={save}/>}
             {tab === 'quests' && <Quests save={save} onClaim={onClaim}/>}
             {tab === 'vault' && (<Vault save={save} account={account} saveNotice={saveNotice} onSwitchMode={onSwitchMode} onExportSave={onExportSave} onImportSave={onImportSave} onMute={onMute} onToggleFx={onToggleFx}/>)}
@@ -100,7 +103,7 @@ function Shop({ save, onBuy, onEvolve }) {
                 const name = familyName(u, tier);
                 const icon = evolveIconFor(u, tier);
                 return (<li key={u.id} className={`card${canEvolve ? ' can-evolve' : ''}`}>
-              <div className={`card-icon ev-${tier}`}>
+              <div className={`card-icon ev-${tier}`} data-icon={u.icon}>
                 <PixelIcon name={icon} size={3}/>
               </div>
               <div className="card-main">
@@ -141,6 +144,77 @@ function Shop({ save, onBuy, onEvolve }) {
             })}
           </ul>
         </section>))}
+    </>);
+}
+/* ---------- sky ---------- */
+function Sky() {
+    const wx = useWeather();
+    const w = wx.weather;
+    const chance = Math.round(w.mutationChance * 100);
+    const total = w.mutations.reduce((sum, m) => sum + m.weight, 0) || 1;
+    return (<>
+      <section className={`sky-hero wx-${w.kind}`} aria-label={`Current weather: ${w.name}`}>
+        <div className="sky-hero-icon">
+          <PixelIcon name={w.icon} size={6}/>
+        </div>
+        <div className="sky-hero-main">
+          <p className="sky-eyebrow">CURRENT SKY</p>
+          <h3>{w.name}</h3>
+          <p className="sky-desc">{w.desc}</p>
+          <div className="sky-clock">
+            <span>NEXT SHIFT</span>
+            <b>{formatClock(wx.remainingMs)}</b>
+            <i className="sky-bar" aria-hidden="true">
+              <i style={{ width: `${Math.round(wx.progress * 100)}%` }}/>
+            </i>
+          </div>
+        </div>
+      </section>
+
+      <p className="sky-note">
+        <b>{chance}% MUTATION CHANCE.</b> Every roll can catch one of this sky's mutations. A mutation
+        multiplies that roll's luck, so the dice quietly try again.
+      </p>
+
+      <h3 className="sec-title">
+        MUTATIONS <span>{w.mutations.length}</span>
+      </h3>
+      <ul className="sky-mutations">
+        {w.mutations.map((m) => {
+            const odds = Math.round(chance * (m.weight / total) * 10) / 10;
+            return (<li key={m.id} className={`sky-mut wx-${w.kind}`}>
+              <div className="sky-mut-top">
+                <b>{m.name}</b>
+                <span>×{m.luck} LUCK</span>
+              </div>
+              <p>{m.desc}</p>
+              <div className="sky-mut-odds">
+                <span>ON ANY ROLL</span>
+                <i aria-hidden="true">
+                  <i style={{ width: `${Math.round((m.weight / total) * 100)}%` }}/>
+                </i>
+                <b>{odds}%</b>
+              </div>
+            </li>);
+        })}
+      </ul>
+
+      <h3 className="sec-title">
+        FORECAST <span>3 SHIFTS</span>
+      </h3>
+      <ul className="sky-forecast">
+        {wx.forecast.map((f, i) => (<li key={f.slot} className={`sky-next wx-${f.weather.kind}`}>
+            <span className="sky-next-tag">{i === 0 ? 'NEXT' : `+${i + 1}`}</span>
+            <PixelIcon name={f.weather.icon} size={3}/>
+            <b>{f.weather.name}</b>
+            <small>IN {formatClock(f.startsAt - wx.now)}</small>
+          </li>))}
+      </ul>
+
+      <p className="sky-note">
+        Skies run on a {Math.round(WEATHER_WINDOW_MS / 60000)}-minute world clock shared by every player.
+        Mutations change how many numbers a roll draws from — never how a finished number is scored.
+      </p>
     </>);
 }
 /* ---------- dex ---------- */

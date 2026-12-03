@@ -941,14 +941,6 @@ button {
   padding-top: 2px;
 }
 
-.best-roll-row {
-  display: flex;
-  justify-content: center;
-  flex-wrap: wrap;
-  gap: 8px;
-  margin-top: 8px;
-}
-
 .luck {
   justify-self: end;
   display: flex;
@@ -3747,5 +3739,569 @@ button {
   .card:hover .card-icon .pixel-icon {
     transform: none;
     filter: drop-shadow(0 2px 0 rgba(0, 0, 0, 0.55));
+  }
+}
+
+/* ==========================================================================
+   WEATHER SYSTEM
+   A shared world clock drives one of seven skies. The canvas paints the
+   particles; these rules provide the colour grade and the forecast UI.
+   ========================================================================== */
+
+.wx-clear { --wx: #ffd04a; --wx2: #ff9a55; }
+.wx-rain { --wx: #58a0f7; --wx2: #8eeae8; }
+.wx-storm { --wx: #b98cff; --wx2: #ffffff; }
+.wx-snow { --wx: #8eeae8; --wx2: #ffffff; }
+.wx-fog { --wx: #a3a7bb; --wx2: #d0d3df; }
+.wx-aurora { --wx: #ff9ae0; --wx2: #8eeae8; }
+.wx-sand { --wx: #ff9a55; --wx2: #ffd04a; }
+
+.weather-canvas {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  image-rendering: pixelated;
+  pointer-events: none;
+}
+
+.weather-grade {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 38%, transparent 38%, rgba(4, 3, 8, 0.55) 100%);
+  transition: background 1.2s steps(6);
+}
+
+.weather-grade::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: var(--wx, transparent);
+  opacity: 0.07;
+  mix-blend-mode: soft-light;
+}
+
+.weather-grade[data-weather='clear'] {
+  background:
+    radial-gradient(ellipse at 80% 0%, rgba(255, 190, 80, 0.18), transparent 46%),
+    radial-gradient(ellipse at 50% 38%, transparent 38%, rgba(4, 3, 8, 0.5) 100%);
+}
+
+.weather-grade[data-weather='rain'] {
+  background:
+    linear-gradient(180deg, rgba(12, 28, 60, 0.4), transparent 55%, rgba(8, 16, 34, 0.5)),
+    radial-gradient(ellipse at 50% 38%, transparent 36%, rgba(4, 6, 16, 0.6) 100%);
+}
+
+.weather-grade[data-weather='storm'] {
+  background:
+    linear-gradient(180deg, rgba(13, 7, 30, 0.65), transparent 46%, rgba(13, 7, 30, 0.5)),
+    radial-gradient(ellipse at 50% 30%, transparent 28%, rgba(8, 3, 18, 0.75) 100%);
+}
+
+.weather-grade[data-weather='snow'] {
+  background:
+    radial-gradient(circle at 0% 0%, rgba(200, 245, 255, 0.18), transparent 34%),
+    radial-gradient(circle at 100% 100%, rgba(180, 240, 255, 0.16), transparent 36%),
+    radial-gradient(ellipse at 50% 38%, transparent 38%, rgba(8, 18, 30, 0.55) 100%);
+}
+
+.weather-grade[data-weather='fog'] {
+  background:
+    linear-gradient(180deg, rgba(150, 155, 170, 0.12), rgba(150, 155, 170, 0.22) 50%, rgba(20, 20, 26, 0.5)),
+    radial-gradient(ellipse at 50% 38%, transparent 30%, rgba(20, 20, 26, 0.55) 100%);
+}
+
+.weather-grade[data-weather='aurora'] {
+  background:
+    linear-gradient(180deg, rgba(8, 8, 30, 0.55), rgba(12, 24, 50, 0.15) 45%, rgba(8, 6, 24, 0.55)),
+    radial-gradient(ellipse at 50% 34%, transparent 34%, rgba(4, 4, 16, 0.65) 100%);
+}
+
+.weather-grade[data-weather='sand'] {
+  background:
+    linear-gradient(180deg, rgba(70, 35, 10, 0.28), rgba(90, 45, 12, 0.18) 55%, rgba(20, 10, 4, 0.55)),
+    radial-gradient(ellipse at 50% 38%, transparent 36%, rgba(30, 14, 4, 0.55) 100%);
+}
+
+/* In-world notice when the sky changes. */
+.weather-shift {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 15;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  height: 30px;
+  padding: 0 10px;
+  background: var(--pit);
+  box-shadow: inset 0 0 0 2px var(--wx), 0 0 0 3px var(--pixel-palette-061);
+  font-family: var(--fd);
+  font-size: 18px;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--dim);
+  pointer-events: none;
+  animation: weather-shift-in 0.45s steps(5) both;
+}
+
+.weather-shift span {
+  font-family: var(--fb);
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+
+.weather-shift b {
+  font-weight: 400;
+  color: var(--wx2);
+}
+
+@keyframes weather-shift-in {
+  from { transform: translateY(-12px); opacity: 0; }
+  60% { transform: translateY(2px); opacity: 1; }
+  to { transform: none; opacity: 1; }
+}
+
+/* HUD chip */
+.btn.weather-chip {
+  --b: var(--plate);
+  --b-hi: var(--plate-hi);
+  --b-lo: var(--plate-lo);
+  --b-tx: var(--bone);
+  gap: 6px;
+  padding: 0 9px;
+  box-shadow:
+    inset 3px 3px 0 0 var(--plate-hi),
+    inset -3px -3px 0 0 var(--plate-lo),
+    0 0 0 3px var(--pixel-palette-061),
+    0 0 14px -3px var(--wx);
+}
+
+.weather-chip .pixel-icon {
+  filter: drop-shadow(0 0 5px var(--wx));
+}
+
+.weather-chip-name {
+  font-family: var(--fd);
+  font-size: 17px;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--bone);
+}
+
+.weather-chip-time {
+  font-family: var(--fd);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--wx);
+}
+
+.weather-chip.is-soon {
+  animation: zl-pulse 0.9s steps(1) infinite;
+}
+
+@media (max-width: 1180px) {
+  .weather-chip-name { display: none; }
+}
+
+/* Start screen sky line */
+.start-weather {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  max-width: 100%;
+  padding: 5px 10px;
+  background: var(--pit);
+  box-shadow: inset 0 0 0 2px var(--wx), 0 0 0 3px var(--pixel-palette-061);
+  font-family: var(--fd);
+  font-size: 18px;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--dim);
+}
+
+.start-weather b {
+  font-weight: 400;
+  color: var(--wx2);
+}
+
+.start-weather span,
+.start-weather i {
+  font-family: var(--fb);
+  font-style: normal;
+  font-size: 10px;
+  letter-spacing: 0.1em;
+}
+
+.start-weather i { color: var(--wx); }
+
+/* Mutation badge on the result line */
+.mutation-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  height: 28px;
+  padding: 0 9px;
+  background: var(--pit);
+  box-shadow: inset 0 0 0 2px var(--wx), 0 0 0 3px var(--pixel-palette-061);
+  font-family: var(--fd);
+  font-size: 20px;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--wx2);
+  animation: chip-in 0.2s steps(3) both, mutation-glow 1.6s steps(2) infinite;
+}
+
+.mutation-badge b {
+  font-weight: 400;
+  color: var(--wx);
+}
+
+@keyframes mutation-glow {
+  50% { filter: brightness(1.28); }
+}
+
+/* ---------- SKY panel ---------- */
+
+.sky-hero {
+  display: flex;
+  gap: 16px;
+  padding: 14px;
+  background-color: var(--plate);
+  background-image: var(--tex-plate);
+  background-size: 48px 48px;
+  image-rendering: pixelated;
+  box-shadow:
+    inset 3px 3px 0 0 var(--plate-hi),
+    inset -3px -3px 0 0 var(--plate-lo),
+    0 0 0 3px var(--pixel-palette-061),
+    0 0 28px -8px var(--wx);
+}
+
+.sky-hero-icon {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 96px;
+  height: 96px;
+  background:
+    radial-gradient(circle at 50% 42%, var(--wx) 0%, transparent 66%),
+    #0b0812;
+  box-shadow: inset 0 0 0 3px #05040a, 0 0 0 3px var(--wx);
+}
+
+.sky-hero-icon .pixel-icon {
+  width: 80px;
+  height: 80px;
+  filter: drop-shadow(0 0 10px var(--wx));
+}
+
+.sky-hero-main {
+  flex: 1;
+  min-width: 0;
+}
+
+.sky-eyebrow {
+  font-size: 10px;
+  letter-spacing: 0.14em;
+  color: var(--dim);
+}
+
+.sky-hero-main h3 {
+  margin: 2px 0 4px;
+  font-family: var(--fd);
+  font-size: 32px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--wx2);
+  text-shadow: 2px 0 0 var(--pixel-palette-061), -2px 0 0 var(--pixel-palette-061), 0 2px 0 var(--pixel-palette-061);
+}
+
+.sky-desc {
+  font-size: 13px;
+  color: var(--dim);
+}
+
+.sky-clock {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+  font-family: var(--fd);
+  font-size: 17px;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--dim);
+}
+
+.sky-clock b {
+  font-weight: 400;
+  color: var(--wx);
+}
+
+.sky-bar {
+  flex: 1;
+  height: 9px;
+  background: #0b0812;
+  box-shadow: inset 0 0 0 2px #05040a;
+}
+
+.sky-bar > i {
+  display: block;
+  height: 100%;
+  background: var(--wx);
+  transition: width 0.4s steps(4);
+}
+
+.sky-note {
+  margin: 12px 0 4px;
+  font-size: 13px;
+  line-height: 1.45;
+  color: var(--dim);
+}
+
+.sky-note b {
+  color: var(--wx2);
+}
+
+.sky-mutations {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sky-mut {
+  padding: 10px 12px;
+  background: var(--pit);
+  box-shadow: inset 4px 0 0 var(--wx), 0 0 0 3px var(--pixel-palette-061);
+}
+
+.sky-mut-top {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 10px;
+  font-family: var(--fd);
+  font-size: 23px;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--bone);
+}
+
+.sky-mut-top span {
+  flex: none;
+  color: var(--wx);
+  font-size: 19px;
+}
+
+.sky-mut p {
+  margin-top: 3px;
+  font-size: 13px;
+  color: var(--dim);
+}
+
+.sky-mut-odds {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  margin-top: 8px;
+  font-family: var(--fd);
+  font-size: 15px;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--dim);
+}
+
+.sky-mut-odds > i {
+  flex: 1;
+  height: 7px;
+  background: #0b0812;
+  box-shadow: inset 0 0 0 1px #05040a;
+}
+
+.sky-mut-odds > i > i {
+  display: block;
+  height: 100%;
+  background: var(--wx);
+}
+
+.sky-mut-odds b {
+  min-width: 44px;
+  text-align: right;
+  font-weight: 400;
+  color: var(--wx2);
+}
+
+.sky-forecast {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.sky-next {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 5px;
+  padding: 10px 8px;
+  background: var(--pit);
+  box-shadow: inset 0 0 0 2px var(--wx), 0 0 0 3px var(--pixel-palette-061);
+  text-align: center;
+}
+
+.sky-next-tag {
+  font-size: 10px;
+  letter-spacing: 0.12em;
+  color: var(--dim);
+}
+
+.sky-next b {
+  font-family: var(--fd);
+  font-size: 17px;
+  font-weight: 400;
+  line-height: 1;
+  letter-spacing: 0;
+  color: var(--wx2);
+}
+
+.sky-next small {
+  font-size: 11px;
+  color: var(--dim);
+}
+
+.sky-next .pixel-icon {
+  width: 34px;
+  height: 34px;
+  filter: drop-shadow(0 0 5px var(--wx));
+}
+
+@media (max-width: 560px) {
+  .sky-hero { gap: 10px; padding: 10px; }
+  .sky-hero-icon { width: 72px; height: 72px; }
+  .sky-hero-icon .pixel-icon { width: 60px; height: 60px; }
+  .sky-hero-main h3 { font-size: 24px; }
+  .sky-forecast { grid-template-columns: minmax(0, 1fr); }
+  .sky-next { flex-direction: row; justify-content: flex-start; gap: 10px; text-align: left; }
+  .sky-next small { margin-left: auto; }
+}
+
+/* Seven tabs only happens for the dev account. */
+.tabs-7 { grid-template-columns: repeat(7, 1fr); }
+
+.tabs-7 .tab {
+  gap: 2px;
+  padding-inline: 2px;
+  font-size: 13px;
+}
+
+.tabs-7 .tab svg {
+  width: 17px;
+  height: 17px;
+}
+
+@media (max-width: 900px) {
+  .tabs-7 .tab { font-size: 11px; }
+  .tabs-7 .tab svg { width: 15px; height: 15px; }
+}
+
+@media (max-width: 560px) {
+  .tabs-7 .tab { font-size: 8px; gap: 1px; }
+  .tabs-7 .tab svg { width: 12px; height: 12px; }
+}
+
+/* ==========================================================================
+   RICHER ITEM PRESENTATION
+   Larger 3x icon sockets and per-item life so the upgrade shelf reads as a
+   cabinet of little objects rather than a list of glyphs.
+   ========================================================================== */
+
+.card-icon {
+  width: 66px;
+  height: 66px;
+  transition: transform 0.12s steps(2), filter 0.12s steps(2);
+}
+
+.card-icon .pixel-icon {
+  width: 60px;
+  height: 60px;
+}
+
+.card-icon::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: linear-gradient(158deg, rgba(255, 255, 255, 0.12), transparent 42%);
+}
+
+.card:hover .card-icon {
+  transform: translateY(-1px);
+}
+
+.card-icon[data-icon='flame'] { animation: socket-pulse 1.1s steps(2) infinite; }
+.card-icon[data-icon='bolt'],
+.card-icon[data-icon='ff'] { animation: socket-pulse 1.5s steps(2) infinite; }
+.card-icon[data-icon='slot'],
+.card-icon[data-icon='battery'] { animation: socket-pulse 2s steps(2) infinite; }
+.card-icon[data-icon='clover'],
+.card-icon[data-icon='nest'] { animation: socket-pulse 2.8s steps(2) infinite; }
+.card-icon[data-icon='nudge'],
+.card-icon[data-icon='bounty'] { animation: socket-pulse 3.2s steps(2) infinite; }
+.card-icon[data-icon='die'],
+.card-icon[data-icon='crown'] { animation: socket-pulse 3.8s steps(2) infinite; }
+
+@keyframes socket-pulse {
+  50% { filter: brightness(1.14); }
+}
+
+@media (max-width: 760px) {
+  .card-icon { width: 56px; height: 56px; }
+  .card-icon .pixel-icon { width: 40px; height: 40px; }
+}
+
+@media (max-width: 480px) {
+  .card-icon { width: 52px; height: 52px; }
+  .card-icon .pixel-icon { width: 40px; height: 40px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .weather-shift,
+  .mutation-badge,
+  .weather-chip.is-soon { animation: none; }
+  .card-icon { animation: none !important; transition: none !important; }
+  .sky-bar > i { transition: none; }
+}
+
+@media (max-width: 560px) {
+  .weather-shift {
+    top: 8px;
+    right: 8px;
+    height: 26px;
+    padding: 0 8px;
+    font-size: 14px;
+  }
+  .weather-shift span { display: none; }
+  .mutation-badge {
+    height: 26px;
+    padding: 0 7px;
+    font-size: 16px;
+  }
+  .start-weather {
+    flex-wrap: wrap;
+    justify-content: center;
+    row-gap: 4px;
   }
 }

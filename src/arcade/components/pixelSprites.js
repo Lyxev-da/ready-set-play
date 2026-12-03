@@ -260,7 +260,7 @@ function addSparkles(grid) {
     }
 }
 
-function sprite(draw, variant) {
+function sprite(draw, variant, sparkle = false) {
     const canvas = makeCanvas();
     draw(canvas);
     let grid = canvas.grid;
@@ -268,7 +268,8 @@ function sprite(draw, variant) {
         grid = grid.map((row, y) => row.map((c, x) => (c ? tintColor(c, x, y, variant) : null)));
     }
     grid = outline(grid, Boolean(draw.cardinal));
-    if (variant === 'Prismatic' || variant === 'Transcendent') addSparkles(grid);
+    if (sparkle || variant === 'Prismatic' || variant === 'Transcendent')
+        addSparkles(grid);
     return toRuns(grid);
 }
 
@@ -320,6 +321,7 @@ const DIE_MAP = {
     D: C.steel2,
     I: INK,
     K: SHADOW,
+    G: C.gold4,
 };
 
 const DIE_ROWS = [
@@ -331,8 +333,8 @@ const DIE_ROWS = [
     '..WBBKKBBBBBBKKBBC..',
     '..WBBBBBBBBBBBBBBC..',
     '..WBBBBBBBBBBBBBBC..',
-    '..WBBBBBBIKBBBBBBC..',
-    '..WBBBBBBKKBBBBBBC..',
+    '..WBBBBBBGGBBBBBBC..',
+    '..WBBBBBBGGBBBBBBC..',
     '..WBBBBBBBBBBBBBBC..',
     '..WBBBBBBBBBBBBBBC..',
     '..WBBIKBBBBBBIKBBC..',
@@ -351,39 +353,57 @@ function drawDie(p) {
 drawDie.cardinal = true;
 
 function drawSlot(p) {
-    p.rect(2, 2, 16, 16, C.steel1);
-    p.rect(3, 3, 14, 14, C.steel3);
-    p.rect(5, 5, 10, 10, INK);
+    // Cartridge shell with a bevel and rivets.
+    p.rect(2, 2, 16, 16, C.steel0);
+    p.rect(3, 3, 14, 14, C.steel2);
+    p.rect(4, 4, 12, 12, C.steel3);
     p.line(3, 3, 16, 3, C.steel5);
     p.line(3, 3, 3, 16, C.steel4);
-    p.line(16, 4, 16, 16, C.steel1);
+    p.line(16, 4, 16, 16, C.steel0);
+    p.line(4, 16, 16, 16, C.steel1);
+    for (const [x, y] of [[3, 3], [16, 3], [3, 16], [16, 16]])
+        p.set(x, y, C.gold3);
 
-    p.set(4, 4, C.gold3);
-    p.set(15, 4, C.gold3);
-    p.set(4, 15, C.gold3);
-    p.set(15, 15, C.gold3);
+    // Glass screen holding a luminous seven.
+    p.rect(5, 5, 10, 10, INK);
+    p.rect(6, 6, 8, 8, '#0a1228');
+    p.rect(8, 8, 5, 1, C.bone2);
+    p.rect(11, 9, 2, 1, C.bone2);
+    p.rect(10, 10, 2, 1, C.cyan2);
+    p.set(10, 11, C.bone2);
+    p.rect(9, 12, 2, 1, C.bone2);
+    p.rect(9, 13, 2, 1, C.bone2);
+    p.set(8, 8, WHITE);
+    p.set(13, 13, C.cyan2);
+    p.set(6, 6, C.blue3);
 
-    p.rect(6, 6, 8, 2, C.cyan2);
-    p.line(13, 8, 9, 14, C.cyan2);
-    p.line(12, 8, 8, 14, C.cyan1);
-    p.set(6, 6, C.cyan2);
-
-    p.rect(18, 6, 1, 6, C.red2);
+    // Side connector and a fresh glint.
+    p.rect(18, 6, 1, 8, C.red2);
     p.set(18, 5, C.red3);
+    p.set(7, 6, WHITE);
+    p.set(8, 6, C.cyan2);
 }
 
 function drawNudge(p) {
-    p.rect(2, 7, 10, 10, C.blue1);
-    p.rect(3, 8, 8, 8, C.blue2);
-    p.rect(4, 9, 6, 6, INK);
-    p.rect(6, 10, 2, 4, C.cyan2);
-    p.set(5, 10, C.cyan2);
-    p.set(6, 14, C.cyan2);
+    // Blue die showing a bright five.
+    p.rect(1, 7, 10, 10, C.blue0);
+    p.rect(2, 8, 8, 8, C.blue2);
+    p.line(2, 8, 9, 8, C.cyan2);
+    p.line(2, 8, 2, 15, C.blue3);
+    p.line(9, 9, 9, 15, C.blue1);
+    p.rect(3, 9, 6, 6, INK);
+    for (const [x, y] of [[4, 10], [8, 10], [6, 12], [4, 14], [8, 14]])
+        p.set(x, y, C.bone2);
+    p.set(4, 10, WHITE);
+    p.set(8, 14, WHITE);
 
-    p.rect(14, 5, 3, 9, C.gold3);
-    p.poly([[11, 6], [19, 6], [15, 1]], C.gold4);
-    p.line(15, 2, 12, 6, C.gold5);
-    p.rect(14, 5, 1, 9, C.gold5);
+    // Golden arrow, bevelled and lit from above.
+    p.rect(11, 10, 4, 2, C.gold4);
+    p.poly([[19, 11], [14, 6], [14, 16]], C.gold3);
+    p.line(14, 7, 14, 15, C.gold5);
+    p.line(11, 10, 15, 10, C.gold5);
+    p.set(0, 9, C.cyan2);
+    p.set(0, 13, C.cyan1);
 }
 
 function drawCrown(p) {
@@ -410,19 +430,29 @@ function drawFlame(p) {
 }
 
 function drawBounty(p) {
-    p.rect(4, 2, 12, 15, C.bone2);
-    p.rect(3, 2, 14, 3, C.bone1);
-    p.rect(3, 15, 14, 3, C.bone1);
-    p.line(4, 4, 15, 4, WHITE);
-    p.line(4, 15, 15, 15, C.bone0);
+    // Parchment with curled top and bottom rolls.
+    p.rect(4, 3, 12, 14, C.bone2);
+    p.rect(3, 2, 14, 2, C.bone1);
+    p.rect(3, 16, 14, 2, C.bone1);
+    p.line(4, 2, 16, 2, WHITE);
+    p.line(4, 17, 16, 17, C.bone0);
+    p.set(2, 2, C.bone1);
+    p.set(17, 2, C.bone1);
+    p.set(2, 17, C.bone1);
+    p.set(17, 17, C.bone1);
 
     p.rect(6, 6, 8, 1, C.steel2);
-    p.rect(6, 8, 8, 1, C.steel2);
-    p.rect(6, 10, 6, 1, C.steel2);
+    p.rect(6, 8, 7, 1, C.steel2);
+    p.rect(6, 10, 5, 1, C.steel2);
 
-    p.poly([[10, 11], [13, 13], [13, 16], [10, 18], [7, 16], [7, 13]], C.gold3);
-    p.rect(9, 13, 2, 2, C.red2);
-    p.set(10, 12, C.gold5);
+    // Gold wax seal.
+    p.disc(10, 14, 2.2, C.gold3);
+    p.set(9, 13, C.gold5);
+    p.set(10, 14, C.red2);
+    p.set(15, 5, WHITE);
+    p.set(16, 5, C.cyan2);
+    p.set(15, 4, C.cyan2);
+    p.set(15, 6, C.cyan2);
 }
 
 function drawNest(p) {
@@ -446,28 +476,41 @@ function drawBolt(p) {
 }
 
 function drawBattery(p) {
-    p.rect(2, 5, 14, 12, C.steel2);
-    p.rect(3, 6, 12, 10, C.steel4);
-    p.rect(16, 8, 2, 6, C.steel3);
-    p.rect(4, 7, 10, 8, INK);
+    // Heavy cell with a stepped bevel and terminal.
+    p.rect(2, 4, 14, 14, C.steel0);
+    p.rect(3, 5, 12, 12, C.steel3);
+    p.line(3, 5, 14, 5, C.steel5);
+    p.line(3, 5, 3, 16, C.steel4);
+    p.line(14, 6, 14, 16, C.steel1);
+    p.rect(16, 7, 2, 7, C.steel2);
+    p.rect(16, 7, 1, 3, C.steel3);
+    p.rect(4, 6, 10, 10, INK);
 
-    p.rect(5, 8, 2, 6, C.green3);
-    p.rect(8, 8, 2, 6, C.green3);
-    p.rect(11, 8, 2, 6, C.green3);
-    p.line(5, 8, 6, 8, C.green4);
-    p.line(8, 8, 9, 8, C.green4);
-    p.line(11, 8, 12, 8, C.green4);
+    // Three bars, falling off as the cell empties.
+    p.rect(5, 7, 2, 7, C.green1);
+    p.rect(8, 7, 2, 6, C.green2);
+    p.rect(11, 7, 2, 4, C.green3);
+    p.line(5, 7, 6, 7, C.green3);
+    p.line(8, 7, 9, 7, C.green4);
+    p.line(11, 7, 12, 7, C.green4);
 
-    p.poly([[10, 6], [7, 11], [9, 11], [8, 14], [12, 9], [10, 9]], C.gold4);
+    p.poly([[11, 4], [7, 11], [10, 11], [9, 15], [14, 8], [11, 8]], C.gold3);
+    p.line(10, 6, 9, 10, C.gold5);
 }
 
 function drawFF(p) {
     p.poly([[2, 4], [9, 10], [2, 16]], C.cyan1);
-    p.poly([[9, 4], [16, 10], [9, 16]], C.cyan2);
-    p.line(3, 5, 8, 10, C.cyan2);
-    p.line(10, 5, 15, 10, C.cyan2);
-    p.rect(17, 7, 1, 6, C.blue3);
-    p.rect(18, 8, 1, 4, C.blue2);
+    p.poly([[3, 5], [8, 10], [3, 15]], C.cyan2);
+    p.poly([[8, 4], [15, 10], [8, 16]], C.blue3);
+    p.poly([[9, 5], [14, 10], [9, 15]], C.cyan2);
+    p.line(3, 5, 8, 10, C.cyan1);
+    p.line(9, 5, 14, 10, C.blue2);
+    p.rect(17, 6, 2, 1, C.cyan2);
+    p.rect(17, 10, 2, 1, C.blue3);
+    p.rect(17, 14, 2, 1, C.cyan1);
+    p.set(18, 8, C.cyan2);
+    p.set(16, 3, C.cyan2);
+    p.set(16, 4, WHITE);
 }
 
 function drawGift(p) {
@@ -625,6 +668,116 @@ function drawCoin(p) {
     p.set(17, 4, C.gold5);
 }
 
+/* ---------- weather icons ---------- */
+
+/** Stacked pixel cloud used by the wet skies. */
+function drawCloud(p, top, body, shade) {
+    p.disc(6.5, 8.5, 3.1, body);
+    p.disc(10, 7, 4.1, body);
+    p.disc(13.5, 8.5, 3.0, body);
+    p.rect(4, 9, 13, 3, body);
+    p.line(6, 6, 10, 4, top);
+    p.line(10, 4, 14, 6, top);
+    p.line(5, 7, 8, 5, top);
+    p.rect(5, 11, 12, 1, shade);
+}
+
+function drawWxClear(p) {
+    p.disc(10, 10, 4.6, C.gold3);
+    p.disc(10, 10, 3.6, C.gold4);
+    p.disc(9.2, 9.2, 2.0, C.gold5);
+    for (let i = 0; i < 8; i++) {
+        const a = (i / 8) * Math.PI * 2;
+        p.line(10 + Math.cos(a) * 6.2, 10 + Math.sin(a) * 6.2, 10 + Math.cos(a) * 8.9, 10 + Math.sin(a) * 8.9, C.gold3);
+    }
+    p.set(3, 3, C.gold5);
+    p.set(2, 3, C.gold4);
+    p.set(3, 2, C.gold4);
+    p.set(17, 16, C.gold5);
+}
+drawWxClear.cardinal = true;
+
+function drawWxRain(p) {
+    drawCloud(p, C.steel5, C.steel3, C.steel1);
+    const drops = [[6, 13], [9, 14], [12, 13], [15, 14]];
+    for (const [x, y] of drops) {
+        p.rect(x, y, 1, 3, C.cyan2);
+        p.set(x, y + 3, C.cyan1);
+    }
+    p.set(4, 9, C.blue3);
+    p.set(15, 9, C.blue2);
+}
+drawWxRain.cardinal = true;
+
+function drawWxStorm(p) {
+    drawCloud(p, C.violet3, C.steel2, C.steel0);
+    p.set(5, 9, C.violet2);
+    p.set(14, 7, C.violet2);
+    p.poly([[11, 11], [7, 15], [10, 15], [8, 19], [14, 13], [11, 13]], C.gold4);
+    p.line(11, 12, 8, 16, C.gold5);
+    p.set(15, 14, C.cyan2);
+    p.set(5, 15, C.cyan2);
+}
+drawWxStorm.cardinal = true;
+
+function drawWxSnow(p) {
+    drawCloud(p, C.steel5, C.steel4, C.steel2);
+    for (const x of [6, 10, 14]) {
+        p.rect(x, 14, 1, 3, C.cyan2);
+        p.rect(x - 1, 15, 3, 1, C.cyan1);
+        p.set(x, 15, WHITE);
+    }
+}
+drawWxSnow.cardinal = true;
+
+function drawWxFog(p) {
+    drawCloud(p, C.steel4, C.steel3, C.steel1);
+    p.rect(3, 13, 14, 1, C.steel4);
+    p.rect(5, 15, 10, 1, C.steel3);
+    p.rect(4, 17, 12, 1, C.steel2);
+    p.set(3, 13, C.cyan2);
+    p.set(16, 13, C.cyan2);
+}
+drawWxFog.cardinal = true;
+
+function drawWxAurora(p) {
+    // Three continuous ribbons following slow waves.
+    for (let x = 2; x <= 17; x++) {
+        const top = 8 + Math.round(Math.sin(x * 0.52 + 0.4) * 2.1);
+        const mid = 12 + Math.round(Math.sin(x * 0.48 + 2.1) * 2.0);
+        const low = 16 + Math.round(Math.sin(x * 0.44 + 4.0) * 1.5);
+        p.set(x, top, x % 3 ? C.cyan2 : C.cyan1);
+        p.set(x, top + 1, C.cyan1);
+        p.set(x, mid, x % 2 ? C.violet3 : C.pink);
+        p.set(x, low, x % 2 ? C.pink : C.cyan2);
+    }
+    // Stars on top of the light.
+    for (const [x, y, c] of [[4, 3, C.bone2], [15, 4, WHITE], [8, 6, C.pink], [17, 9, C.cyan2]]) {
+        p.set(x, y, c);
+        p.set(x - 1, y, C.cyan1);
+        p.set(x + 1, y, C.cyan1);
+        p.set(x, y - 1, C.cyan1);
+        p.set(x, y + 1, C.cyan1);
+    }
+}
+drawWxAurora.cardinal = true;
+
+function drawWxSand(p) {
+    p.disc(13, 5.5, 3.0, C.gold3);
+    p.disc(12, 4.8, 1.6, C.gold5);
+    p.line(2, 10, 8, 10, C.orange2);
+    p.line(4, 12, 12, 12, C.orange1);
+    p.line(3, 14, 9, 14, C.gold2);
+    p.line(5, 16, 13, 16, C.orange2);
+    p.line(7, 18, 11, 18, C.gold2);
+    p.set(15, 13, C.gold3);
+    p.set(16, 11, C.orange2);
+    p.set(17, 15, C.gold4);
+    p.set(2, 7, C.orange2);
+    p.set(6, 8, C.gold4);
+}
+drawWxSand.cardinal = true;
+
 /* ---------- registry ---------- */
 
 const BASE = {
@@ -652,6 +805,13 @@ const BASE = {
     close: drawClose,
     user: drawUser,
     skull: drawSkull,
+    wxClear: drawWxClear,
+    wxRain: drawWxRain,
+    wxStorm: drawWxStorm,
+    wxSnow: drawWxSnow,
+    wxFog: drawWxFog,
+    wxAurora: drawWxAurora,
+    wxSand: drawWxSand,
 };
 
 /** Only upgrade art gets evolution recolours; UI icons keep their own colours. */

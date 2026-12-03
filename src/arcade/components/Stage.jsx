@@ -7,7 +7,8 @@ import { useCountUp } from '../game/useCountUp';
 import { fmt, fmtRarity } from '../game/format';
 import { Tile } from './Tile';
 import { PixelIcon } from './PixelIcon';
-export function Stage({ view, save, busy, canNudge, api, onRoll, onBestRoll, onInfinityRoll, onNudge, onAuto, onShop }) {
+import { WeatherLayer } from './WeatherLayer';
+export function Stage({ view, save, busy, canNudge, api, onRoll, onNudge, onAuto, onShop }) {
     const root = useRef(null);
     const inner = useRef(null);
     const back = useRef(null);
@@ -145,10 +146,11 @@ export function Stage({ view, save, busy, canNudge, api, onRoll, onBestRoll, onI
     const pot = Math.max(1, nudgeCap(save));
     const hasAuto = save.up.auto > 0;
     const announce = done
-        ? `Rolled ${view.digits.join(' ')}. ${TIERS[tier].name}. Rarity times ${fmt(view.rarity)}. ${view.hits.length ? view.hits.map((h) => h.label).join(', ') : 'No pattern'}.`
+        ? `Rolled ${view.digits.join(' ')}. ${TIERS[tier].name}. Rarity times ${fmt(view.rarity)}. ${view.hits.length ? view.hits.map((h) => h.label).join(', ') : 'No pattern'}.${view.mutation ? ` Sky mutation ${view.mutation.name}, times ${view.mutation.luck} luck.` : ''}`
         : '';
     return (<section ref={root} className={`stage${dark ? ' is-dark' : ''}${done && tier === 8 ? ' is-glitch' : ''}${done && tier === 11 ? ' is-break' : ''}${done && tier === 9 ? ' is-eclipse' : ''}`} style={{ '--px': `${px}px`, '--tint': TIERS[tier].color }} aria-label="Roll stage">
       <canvas ref={back} className="fx-canvas" aria-hidden="true"/>
+      <WeatherLayer announce/>
       <div className="blackout" aria-hidden="true"/>
       {done && tier >= 6 && <i key={`tint-${view.id}`} className="tier-tint" aria-hidden="true"/>}
 
@@ -195,7 +197,7 @@ export function Stage({ view, save, busy, canNudge, api, onRoll, onBestRoll, onI
 
         <div className="deck">
           <div className="deck-meters">
-          {hard ? (<div className="charge is-hc" role="img" aria-label="Hardcore mode. Pure luck, ×1.00, no boosts ever.">
+          {hard ? (<div className="charge is-hc" role="img" aria-label="Hardcore mode. No upgrades and base luck ×1.00. Weather mutations can still strike a roll.">
               <span>HARDCORE</span>
               <i className="hc-meter" aria-hidden="true"/>
               <b>PURE LUCK ×1.00</b>
@@ -241,12 +243,6 @@ export function Stage({ view, save, busy, canNudge, api, onRoll, onBestRoll, onI
             </div>
           </div>
 
-          <div className="best-roll-row">
-            <Button variant="arcade" size="arcade" type="button" className="btn btn-sm btn-gold" disabled={busy} onClick={onBestRoll} aria-label="Roll best number">
-              <PixelIcon name="star" size={2}/> ROLL BEST NUMBER
-            </Button>
-            <Button variant="arcade" size="arcade" type="button" className="btn btn-sm btn-gold" disabled={busy} onClick={onInfinityRoll} aria-label="Roll infinity number">∞ INFINITY ROLL</Button>
-          </div>
           <p className="key-hint">
             <kbd>SPACE</kbd> to roll · press again to skip
           </p>
@@ -289,6 +285,11 @@ function Banner({ view }) {
       </div>
 
       <div className="reward-line">
+        {done && view.mutation && (<span key={`mut-${view.id}`} className={`mutation-badge wx-${view.mutation.weatherId}`} title={view.mutation.desc} aria-label={`Sky mutation ${view.mutation.name}, times ${view.mutation.luck} luck`}>
+            <PixelIcon name={view.mutation.icon} size={2}/>
+            {view.mutation.name}
+            <b>×{view.mutation.luck} LUCK</b>
+          </span>)}
         {done && view.reward > 0 && (<span key={view.id} className="reward">
             <PixelIcon name="coin" size={2}/>+{fmt(view.reward)}
           </span>)}
