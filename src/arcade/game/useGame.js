@@ -394,12 +394,28 @@ export function useGame(mode, saveKey) {
         celebrate(tier, n, s.fxOn);
         sfx.tier(tier);
         if (mutation && s.fxOn) {
-            // A small weather-coloured flourish so a mutated roll reads as an event.
+            // Each mutation owns its palette, and the rare ones escalate into a
+            // full stage spectacle on top of the skin already on the digits.
             const [mx, my] = api.tilePos(Math.floor(n / 2));
-            api.fx?.spark(mx, my, mutation.accent, 12 + Math.round(mutation.luck * 7));
-            api.fx?.ring(mx, my, mutation.accent2, 90, 1);
-            if (mutation.luck >= 2.5)
-                api.fx?.confetti([mutation.accent, mutation.accent2, '#ffffff'], 20);
+            const power = mutation.luck;
+            const colors = [mutation.accent, mutation.accent2, '#ffffff'];
+            api.fx?.burst(mx, my, colors, 14 + Math.round(power * 6), 70 + power * 10);
+            api.fx?.spark(mx, my, mutation.accent, 16 + Math.round(power * 8));
+            api.fx?.ring(mx, my, mutation.accent2, 80 + power * 18, 1);
+            if (power >= 2.5)
+                api.fx?.confetti(colors, 16 + Math.round(power * 3));
+            if (power >= 4)
+                api.fx?.ring(mx, my, mutation.accent, 150 + power * 10, 2);
+            if (power >= 6)
+                api.fx?.nebulaStrike(mx, my, colors, 3);
+            if (power >= 10) {
+                api.fx?.flashScreen(mutation.accent2, 0.32);
+                api.fx?.swirl(mx, my, colors, 1.15, -4, 0.5);
+            }
+            if (power >= 14) {
+                api.fx?.tearBands(colors, 0.6);
+                api.fx?.lightColumn(mx, 28, mutation.accent, '#ffffff', 0.9);
+            }
         }
         if (tier >= 2)
             window.setTimeout(() => sfx.coin(), 420);

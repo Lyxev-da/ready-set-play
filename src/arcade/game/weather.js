@@ -277,6 +277,58 @@ export const WEATHERS = [
 const TOTAL_WEIGHT = WEATHERS.reduce((sum, w) => sum + w.weight, 0);
 const BY_ID = new Map(WEATHERS.map((w) => [w.id, w]));
 
+/**
+ * Every named mutation owns a skin and a two-colour effect palette. The skin
+ * classes live in mutationSkins.css; the palette is shared with the canvas
+ * flourish so the particles match the digits.
+ */
+const MUTATION_STYLE = {
+    tailwind: { skin: 'tailwind', accent: '#d7ffb0', accent2: '#ffd04a' },
+    sunbeam: { skin: 'sunbeam', accent: '#fff4b0', accent2: '#ffd04a' },
+    haze: { skin: 'haze', accent: '#a3a7bb', accent2: '#d0d3df' },
+    phantom: { skin: 'phantom', accent: '#c9b6ff', accent2: '#8a45d8' },
+    whiteout: { skin: 'whiteout', accent: '#ffffff', accent2: '#d0d3df' },
+    drizzle: { skin: 'drizzle', accent: '#8eeae8', accent2: '#58a0f7' },
+    downpour: { skin: 'downpour', accent: '#58a0f7', accent2: '#2f6fe0' },
+    monsoon: { skin: 'monsoon', accent: '#49bcd1', accent2: '#58a0f7' },
+    dustdevil: { skin: 'dustdevil', accent: '#ff9a55', accent2: '#ffd04a' },
+    mirage: { skin: 'mirage', accent: '#ffd04a', accent2: '#ff9a55' },
+    haboob: { skin: 'haboob', accent: '#c7791f', accent2: '#ff9a55' },
+    flurry: { skin: 'flurry', accent: '#bff6ff', accent2: '#ffffff' },
+    frostbite: { skin: 'frostbite', accent: '#8eeae8', accent2: '#ffffff' },
+    blizzard: { skin: 'blizzard', accent: '#d9f6ff', accent2: '#8eeae8' },
+    sleet: { skin: 'sleet', accent: '#a8dcff', accent2: '#ffffff' },
+    icestorm: { skin: 'icestorm', accent: '#bfeaff', accent2: '#a8dcff' },
+    glacier: { skin: 'glacier', accent: '#8eeae8', accent2: '#2450b0' },
+    static: { skin: 'static', accent: '#b98cff', accent2: '#ffffff' },
+    thunderclap: { skin: 'thunderclap', accent: '#ffe066', accent2: '#ffffff' },
+    supercell: { skin: 'supercell', accent: '#8a45d8', accent2: '#ffe066' },
+    starfall: { skin: 'starfall', accent: '#ffffff', accent2: '#c9b6ff' },
+    polar: { skin: 'polar', accent: '#8eeae8', accent2: '#ff9ae0' },
+    voidwave: { skin: 'voidwave', accent: '#b98cff', accent2: '#2a0a4a' },
+    gust: { skin: 'gust', accent: '#d8d0ff', accent2: '#9b8fc4' },
+    cyclone: { skin: 'cyclone', accent: '#9b8fc4', accent2: '#ffffff' },
+    vortex: { skin: 'vortex', accent: '#8a45d8', accent2: '#c9b6ff' },
+    shootingstar: { skin: 'shootingstar', accent: '#ffd04a', accent2: '#ffffff' },
+    impact: { skin: 'impact', accent: '#ff7a3d', accent2: '#ffd04a' },
+    extinction: { skin: 'extinction', accent: '#c74e1f', accent2: '#ff3355' },
+    refraction: { skin: 'refraction', accent: '#8eeae8', accent2: '#ff9ae0' },
+    spectrum: { skin: 'spectrum', accent: '#ffd04a', accent2: '#58cf7f' },
+    prismatic: { skin: 'prismatic', accent: '#ff9ae0', accent2: '#8eeae8' },
+    cinder: { skin: 'cinder', accent: '#ff7a3d', accent2: '#ffd04a' },
+    magma: { skin: 'magma', accent: '#ff5a2a', accent2: '#ffd04a' },
+    caldera: { skin: 'caldera', accent: '#ff3355', accent2: '#ff9a55' },
+    flare: { skin: 'flare', accent: '#ffe066', accent2: '#ff9a55' },
+    corona: { skin: 'corona', accent: '#fff4b0', accent2: '#ffe066' },
+    solarwind: { skin: 'solarwind', accent: '#ffd04a', accent2: '#ffffff' },
+    crimson: { skin: 'crimson', accent: '#ff3355', accent2: '#ffb3c0' },
+    bloodtide: { skin: 'bloodtide', accent: '#a01845', accent2: '#ff3355' },
+    redeclipse: { skin: 'redeclipse', accent: '#ff3355', accent2: '#5c0f24' },
+    starburst: { skin: 'starburst', accent: '#ffffff', accent2: '#ffd04a' },
+    hypernova: { skin: 'hypernova', accent: '#ff9ae0', accent2: '#ffffff' },
+    bigbang: { skin: 'bigbang', accent: '#ffffff', accent2: '#ff9ae0' },
+};
+
 const mix = (a) => {
     let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b);
     h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
@@ -343,14 +395,19 @@ export function mutationOdds(weather, mutation) {
  * its weather, or null when the sky has nothing for this roll.
  */
 function decorateMutation(weather, chosen) {
+    const style = MUTATION_STYLE[chosen.id] ?? {
+        skin: weather.skin,
+        accent: weather.accent,
+        accent2: weather.accent2,
+    };
     return {
         ...chosen,
         weatherId: weather.id,
         weatherName: weather.name,
         icon: weather.icon,
-        accent: weather.accent,
-        accent2: weather.accent2,
-        skin: weather.skin,
+        accent: style.accent,
+        accent2: style.accent2,
+        skin: style.skin,
         odds: mutationOdds(weather, chosen),
     };
 }

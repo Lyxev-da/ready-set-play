@@ -1,0 +1,1134 @@
+/* ==========================================================================
+   PER-MUTATION SKINS
+   Every mutation gets its own palette, pixel overlay, aura motion and glyph
+   glow. Shared rules read the variables declared by each .mut-* block, so
+   one tile can carry three stacked pixel layers without extra markup.
+   ========================================================================== */
+
+.tile-skin {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: 0;
+  image-rendering: pixelated;
+}
+
+.tray[class*='mut-'] {
+  box-shadow:
+    inset 0 calc(var(--px) * 2) 0 0 var(--pixel-palette-061),
+    0 0 0 var(--px) var(--mut1),
+    0 0 0 calc(var(--px) * 2) var(--pixel-palette-061),
+    0 0 calc(var(--px) * 8) var(--mut1);
+}
+
+.tile[class*='mut-'] .tile-skin {
+  opacity: 1;
+  background: var(--skin-bg, none);
+  background-size: var(--skin-bg-size, 100% 100%);
+  box-shadow: var(--skin-glow, inset 0 0 calc(var(--px) * 2) var(--mut1));
+  animation: var(--skin-anim, none);
+  mix-blend-mode: var(--skin-mix, normal);
+}
+
+.tile[class*='mut-'] .tile-skin::before {
+  content: '';
+  position: absolute;
+  inset: var(--skin-before-inset, 0);
+  background: var(--skin-before-bg, none);
+  clip-path: var(--skin-before-clip, none);
+  animation: var(--skin-before-anim, none);
+  mix-blend-mode: var(--skin-before-mix, normal);
+  pointer-events: none;
+}
+
+.tile[class*='mut-'] .tile-skin::after {
+  content: '';
+  position: absolute;
+  inset: var(--skin-after-inset, 0);
+  background: var(--skin-after-bg,
+    linear-gradient(90deg, transparent 44%, var(--mut3) 44% 56%, transparent 56%),
+    linear-gradient(180deg, transparent 44%, var(--mut3) 44% 56%, transparent 56%));
+  background-size: var(--skin-after-size, 34% 34%);
+  background-position: var(--skin-after-pos, 78% 16%);
+  background-repeat: no-repeat;
+  clip-path: var(--skin-after-clip, none);
+  animation: var(--skin-after-anim, skin-twinkle 1.8s steps(2) infinite);
+  mix-blend-mode: var(--skin-after-mix, normal);
+  pointer-events: none;
+}
+
+.tile[class*='mut-'] .tile-glyph {
+  filter: var(--skin-glyph, drop-shadow(0 0 calc(var(--px) * 1.2) var(--mut1)));
+}
+
+.tile.mut-strong {
+  filter: drop-shadow(0 0 calc(var(--px) * 1.6) var(--mut2));
+}
+
+.tile.mut-major {
+  filter:
+    drop-shadow(0 0 calc(var(--px) * 2.4) var(--mut2))
+    drop-shadow(0 0 calc(var(--px) * 5) var(--mut1));
+}
+
+/* ---------- stage aura and result flash ---------- */
+
+.tray-wrap .tray {
+  position: relative;
+  z-index: 1;
+}
+
+.mutation-aura {
+  position: absolute;
+  inset: calc(var(--px) * -8) calc(var(--px) * -6);
+  z-index: 0;
+  pointer-events: none;
+  opacity: 0.8;
+  mix-blend-mode: screen;
+  background:
+    radial-gradient(ellipse at 50% 50%, var(--mut1), transparent 58%),
+    repeating-conic-gradient(from 0deg, transparent 0 10deg, var(--mut2) 10deg 13deg, transparent 13deg 30deg);
+  background-size: 100% 100%, 160% 160%;
+  filter: drop-shadow(0 0 calc(var(--px) * 8) var(--mut2));
+  animation: var(--aura-anim, aura-pulse) 3.6s steps(6) infinite;
+}
+
+.mutation-aura::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-image: radial-gradient(circle, var(--mut3) 0 1px, transparent 1.6px);
+  background-size: calc(var(--px) * 5) calc(var(--px) * 5);
+  opacity: 0.45;
+  animation: aura-spark 2.4s steps(6) infinite;
+}
+
+.mutation-aura::after {
+  content: '';
+  position: absolute;
+  inset: 14%;
+  background: linear-gradient(90deg, transparent, var(--mut1), transparent);
+  opacity: 0.3;
+  animation: aura-scan 2.8s steps(7) infinite;
+}
+
+.stage[class*='mut-'] {
+  box-shadow:
+    inset 0 0 0 var(--px) var(--mut1),
+    inset 0 0 calc(var(--px) * 14) var(--mut2);
+}
+
+.stage[class*='mut-']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background: radial-gradient(ellipse at 50% 54%, transparent 44%, var(--mut1) 132%);
+  mix-blend-mode: screen;
+  opacity: 0.14;
+  animation: var(--aura-anim, aura-pulse) 5s steps(6) infinite;
+}
+
+.mutation-flash {
+  position: absolute;
+  inset: 0;
+  z-index: 12;
+  pointer-events: none;
+  background:
+    radial-gradient(ellipse at 50% 52%, var(--mut1), transparent 58%),
+    repeating-conic-gradient(from 0deg at 50% 52%, var(--mut2) 0 5deg, transparent 5deg 24deg);
+  mix-blend-mode: screen;
+  opacity: 0;
+  animation: mutation-flash 0.85s steps(8) both;
+}
+
+/* ---------- badge ---------- */
+
+.mutation-badge[class*='mut-'] {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(112deg, var(--pit), color-mix(in srgb, var(--mut1) 24%, var(--pit)));
+  box-shadow:
+    inset 0 0 0 2px var(--mut1),
+    0 0 0 3px var(--pixel-palette-061),
+    0 0 24px var(--mut2);
+  color: var(--mut3);
+}
+
+.mutation-badge[class*='mut-']::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(115deg, transparent 0 7px, var(--mut2) 7px 8px, transparent 8px 16px);
+  opacity: 0.18;
+  animation: badge-sweep 1.6s steps(8) infinite;
+}
+
+.mutation-badge[class*='mut-'] b {
+  color: var(--mut2);
+}
+
+.admin-mutation-preview[class*='mut-'] {
+  background: linear-gradient(104deg, var(--pit), color-mix(in srgb, var(--mut1) 20%, var(--pit)));
+  box-shadow:
+    0 0 0 2px var(--mut1),
+    0 0 20px -4px var(--mut2);
+  color: var(--mut3);
+}
+
+.admin-mutation-preview[class*='mut-'] b {
+  color: var(--mut2);
+}
+
+.admin-mutation-preview[class*='mut-'] span {
+  color: var(--mut3);
+}
+
+/* ---------- CLEAR ---------- */
+
+.mut-tailwind {
+  --mut1: #d7ffb0; --mut2: #ffd04a; --mut3: #ffffff;
+  --aura-anim: aura-sweep;
+  --skin-bg:
+    repeating-linear-gradient(160deg, transparent 0 10%, rgba(215, 255, 176, 0.6) 10% 13%, transparent 13% 26%),
+    linear-gradient(180deg, transparent 38%, rgba(255, 208, 74, 0.28) 50%, transparent 62%);
+  --skin-anim: skin-sweep 1.1s steps(5) infinite;
+  --skin-before-bg:
+    radial-gradient(circle at 20% 30%, #ffffff 0 4%, transparent 5%),
+    radial-gradient(circle at 72% 64%, #d7ffb0 0 4%, transparent 5%);
+  --skin-before-anim: skin-drift 1.7s steps(4) infinite;
+  --skin-glyph: drop-shadow(0 0 calc(var(--px) * 1.5) #d7ffb0);
+  --skin-mix: soft-light;
+}
+
+.mut-sunbeam {
+  --mut1: #fff4b0; --mut2: #ffd04a; --mut3: #ffffff;
+  --aura-anim: aura-flare;
+  --skin-bg:
+    radial-gradient(circle at 50% 28%, rgba(255, 244, 176, 0.8) 0 12%, transparent 46%),
+    repeating-conic-gradient(from 0deg at 50% 28%, transparent 0 12deg, rgba(255, 208, 74, 0.5) 12deg 15deg, transparent 15deg 30deg);
+  --skin-anim: skin-glow 1.9s steps(3) infinite;
+  --skin-before-bg:
+    linear-gradient(90deg, transparent 46%, #ffffff 46% 54%, transparent 54%),
+    linear-gradient(180deg, transparent 46%, #ffffff 46% 54%, transparent 54%);
+  --skin-before-anim: skin-twinkle 1.5s steps(2) infinite;
+  --skin-glyph: drop-shadow(0 0 calc(var(--px) * 2) #fff4b0);
+  --skin-mix: soft-light;
+}
+
+/* ---------- FOG ---------- */
+
+.mut-haze {
+  --mut1: #a3a7bb; --mut2: #d0d3df; --mut3: #ffffff;
+  --aura-anim: aura-wave;
+  --skin-bg:
+    repeating-linear-gradient(180deg, transparent 0 14%, rgba(208, 211, 223, 0.4) 14% 18%, transparent 18% 34%),
+    linear-gradient(90deg, transparent 8%, rgba(180, 184, 200, 0.45) 46%, transparent 92%);
+  --skin-anim: skin-drift 3.4s steps(6) infinite;
+  --skin-before-bg:
+    repeating-linear-gradient(90deg, transparent 0 22%, rgba(255, 255, 255, 0.28) 22% 30%, transparent 30% 50%);
+  --skin-before-anim: skin-drift 4.2s steps(5) infinite;
+  --skin-mix: soft-light;
+}
+
+.mut-phantom {
+  --mut1: #c9b6ff; --mut2: #8a45d8; --mut3: #ffffff;
+  --aura-anim: aura-flicker;
+  --skin-bg:
+    radial-gradient(ellipse at 50% 42%, rgba(201, 182, 255, 0.62), transparent 56%),
+    linear-gradient(180deg, transparent 30%, rgba(138, 69, 216, 0.42) 70%, transparent 100%);
+  --skin-anim: skin-flicker 1.1s steps(1) infinite;
+  --skin-before-bg:
+    radial-gradient(circle at 34% 46%, #ffffff 0 4%, transparent 5%),
+    radial-gradient(circle at 66% 46%, #ffffff 0 4%, transparent 5%);
+  --skin-before-anim: skin-blink 1.7s steps(2) infinite;
+  --skin-glyph: drop-shadow(0 0 calc(var(--px) * 2) #c9b6ff);
+  --skin-mix: soft-light;
+}
+
+.mut-whiteout {
+  --mut1: #ffffff; --mut2: #d0d3df; --mut3: #ffffff;
+  --aura-anim: aura-whiteout;
+  --skin-bg:
+    radial-gradient(circle at 50% 44%, rgba(255, 255, 255, 0.92), rgba(208, 211, 223, 0.55) 58%, transparent 82%),
+    repeating-linear-gradient(180deg, transparent 0 18%, rgba(255, 255, 255, 0.65) 18% 24%, transparent 24% 42%);
+  --skin-anim: skin-pulse 1.3s steps(2) infinite;
+  --skin-before-bg:
+    radial-gradient(circle at 24% 24%, #ffffff 0 5%, transparent 6%),
+    radial-gradient(circle at 76% 30%, #ffffff 0 5%, transparent 6%),
+    radial-gradient(circle at 52% 78%, #ffffff 0 5%, transparent 6%);
+  --skin-before-anim: skin-drift 1.3s steps(4) infinite;
+  --skin-glyph: drop-shadow(0 0 calc(var(--px) * 2.2) #ffffff);
+  --skin-mix: soft-light;
+}
+
+/* ---------- RAIN ---------- */
+
+.mut-drizzle {
+  --mut1: #8eeae8; --mut2: #58a0f7; --mut3: #ffffff;
+  --aura-anim: aura-fall;
+  --skin-bg:
+    repeating-linear-gradient(100deg, transparent 0 15%, rgba(142, 234, 232, 0.6) 15% 17%, transparent 17% 33%),
+    radial-gradient(ellipse at 50% 100%, rgba(88, 160, 247, 0.45), transparent 52%);
+  --skin-anim: skin-rain 1.2s steps(4) infinite;
+  --skin-before-bg:
+    radial-gradient(circle at 22% 84%, #8eeae8 0 3%, transparent 4%),
+    radial-gradient(circle at 68% 90%, #ffffff 0 2%, transparent 3%);
+  --skin-before-anim: skin-ripple 1.4s steps(3) infinite;
+  --skin-mix: screen;
+}
+
+.mut-downpour {
+  --mut1: #58a0f7; --mut2: #2f6fe0; --mut3: #d8f4ff;
+  --aura-anim: aura-fall;
+  --skin-bg:
+    repeating-linear-gradient(95deg, transparent 0 8%, rgba(88, 160, 247, 0.8) 8% 11%, transparent 11% 19%),
+    repeating-linear-gradient(95deg, transparent 0 14%, rgba(216, 244, 255, 0.55) 14% 16%, transparent 16% 31%),
+    linear-gradient(180deg, transparent 30%, rgba(47, 111, 224, 0.35) 100%);
+  --skin-anim: skin-rain 0.6s steps(4) infinite;
+  --skin-before-bg:
+    radial-gradient(ellipse at 50% 100%, rgba(216, 244, 255, 0.8), transparent 50%);
+  --skin-before-anim: skin-ripple 0.8s steps(3) infinite;
+  --skin-mix: screen;
+}
+
+.mut-monsoon {
+  --mut1: #49bcd1; --mut2: #58a0f7; --mut3: #bff6ff;
+  --aura-anim: aura-wave;
+  --skin-bg:
+    repeating-linear-gradient(180deg, transparent 0 12%, rgba(73, 188, 209, 0.72) 12% 17%, transparent 17% 28%),
+    repeating-linear-gradient(100deg, transparent 0 12%, rgba(88, 160, 247, 0.6) 12% 14%, transparent 14% 27%),
+    linear-gradient(180deg, transparent 20%, rgba(191, 246, 255, 0.35) 100%);
+  --skin-anim: skin-wave 0.9s steps(4) infinite;
+  --skin-before-bg:
+    repeating-linear-gradient(90deg, transparent 0 18%, rgba(255, 255, 255, 0.45) 18% 26%, transparent 26% 42%);
+  --skin-before-anim: skin-shimmer 1.3s steps(4) infinite;
+  --skin-mix: screen;
+}
+
+/* ---------- SAND ---------- */
+
+.mut-dustdevil {
+  --mut1: #ff9a55; --mut2: #ffd04a; --mut3: #fff4b0;
+  --aura-anim: aura-spin;
+  --skin-bg:
+    repeating-conic-gradient(from 0deg at 50% 50%, transparent 0 16deg, rgba(255, 154, 85, 0.55) 16deg 22deg, transparent 22deg 40deg),
+    radial-gradient(circle at 50% 50%, rgba(255, 208, 74, 0.35), transparent 70%);
+  --skin-anim: skin-spin 2.2s steps(8) infinite;
+  --skin-before-bg:
+    radial-gradient(circle at 30% 30%, #fff4b0 0 3%, transparent 4%),
+    radial-gradient(circle at 74% 64%, #ffd04a 0 3%, transparent 4%);
+  --skin-before-anim: skin-orbit 2.6s steps(8) infinite;
+  --skin-mix: soft-light;
+}
+
+.mut-mirage {
+  --mut1: #ffd04a; --mut2: #ff9a55; --mut3: #ffffff;
+  --aura-anim: aura-wave;
+  --skin-bg:
+    repeating-linear-gradient(180deg, transparent 0 12%, rgba(255, 208, 74, 0.5) 12% 15%, transparent 15% 26%),
+    linear-gradient(180deg, transparent 10%, rgba(255, 154, 85, 0.3) 50%, transparent 92%);
+  --skin-anim: skin-wave 1.1s steps(5) infinite;
+  --skin-before-bg:
+    repeating-linear-gradient(90deg, transparent 0 20%, rgba(255, 244, 176, 0.5) 20% 27%, transparent 27% 46%);
+  --skin-before-anim: skin-heat 1.4s steps(4) infinite;
+  --skin-glyph: drop-shadow(0 0 calc(var(--px) * 1.6) #ffd04a);
+  --skin-mix: screen;
+}
+
+.mut-haboob {
+  --mut1: #c7791f; --mut2: #ff9a55; --mut3: #ffd04a;
+  --aura-anim: aura-sweep;
+  --skin-bg:
+    linear-gradient(90deg, rgba(199, 121, 31, 0.85), rgba(255, 154, 85, 0.55) 55%, transparent),
+    repeating-linear-gradient(170deg, transparent 0 8%, rgba(255, 208, 74, 0.55) 8% 10%, transparent 10% 22%);
+  --skin-anim: skin-sweep 0.7s steps(4) infinite;
+  --skin-before-bg:
+    repeating-linear-gradient(90deg, transparent 0 14%, rgba(255, 244, 176, 0.5) 14% 20%, transparent 20% 38%);
+  --skin-before-anim: skin-streak 0.8s steps(3) infinite;
+  --skin-mix: soft-light;
+}
+
+/* ---------- SNOW ---------- */
+
+.mut-flurry {
+  --mut1: #bff6ff; --mut2: #ffffff; --mut3: #ffffff;
+  --aura-anim: aura-snow;
+  --skin-bg:
+    radial-gradient(circle at 22% 22%, #ffffff 0 5%, transparent 6%),
+    radial-gradient(circle at 68% 34%, #bff6ff 0 4%, transparent 5%),
+    radial-gradient(circle at 40% 76%, #ffffff 0 4%, transparent 5%),
+    radial-gradient(circle at 82% 82%, #bff6ff 0 3%, transparent 4%);
+  --skin-anim: skin-fall 1.8s steps(5) infinite;
+  --skin-before-bg:
+    linear-gradient(60deg, transparent 46%, rgba(255, 255, 255, 0.7) 46% 54%, transparent 54%);
+  --skin-before-anim: skin-twinkle 1.4s steps(2) infinite;
+  --skin-mix: screen;
+}
+
+.mut-frostbite {
+  --mut1: #8eeae8; --mut2: #ffffff; --mut3: #d9f6ff;
+  --aura-anim: aura-frost;
+  --skin-bg:
+    linear-gradient(135deg, rgba(200, 248, 255, 0.65) 0 10%, transparent 10% 26%, rgba(142, 234, 232, 0.5) 26% 34%, transparent 34%),
+    linear-gradient(180deg, rgba(217, 246, 255, 0.4), rgba(80, 190, 230, 0.2));
+  --skin-anim: skin-ice 2.2s steps(3) infinite;
+  --skin-before-bg:
+    repeating-linear-gradient(90deg, transparent 0 13%, rgba(232, 255, 255, 0.95) 13% 21%, transparent 21% 37%),
+    linear-gradient(180deg, transparent, rgba(210, 250, 255, 0.9));
+  --skin-before-inset: 62% 0 0 0;
+  --skin-before-clip: polygon(0 0, 100% 0, 100% 32%, 92% 100%, 82% 38%, 74% 86%, 62% 34%, 52% 100%, 42% 40%, 32% 90%, 22% 32%, 12% 96%, 0 28%);
+  --skin-glyph: drop-shadow(0 0 calc(var(--px) * 1.8) #ffffff);
+  --skin-mix: soft-light;
+}
+
+.mut-blizzard {
+  --mut1: #d9f6ff; --mut2: #8eeae8; --mut3: #ffffff;
+  --aura-anim: aura-storm;
+  --skin-bg:
+    repeating-linear-gradient(120deg, transparent 0 8%, rgba(217, 246, 255, 0.8) 8% 11%, transparent 11% 20%),
+    repeating-linear-gradient(120deg, transparent 0 16%, rgba(142, 234, 232, 0.55) 16% 19%, transparent 19% 34%),
+    linear-gradient(180deg, transparent 25%, rgba(255, 255, 255, 0.35) 100%);
+  --skin-anim: skin-storm 0.55s steps(3) infinite;
+  --skin-before-bg:
+    radial-gradient(circle at 30% 24%, #ffffff 0 4%, transparent 5%),
+    radial-gradient(circle at 70% 58%, #ffffff 0 4%, transparent 5%);
+  --skin-before-anim: skin-fall 0.7s steps(3) infinite;
+  --skin-glyph: drop-shadow(0 0 calc(var(--px) * 2) #ffffff);
+  --skin-mix: screen;
+}
+
+/* ---------- HAIL ---------- */
+
+.mut-sleet {
+  --mut1: #a8dcff; --mut2: #ffffff; --mut3: #d8f4ff;
+  --aura-anim: aura-fall;
+  --skin-bg:
+    repeating-linear-gradient(115deg, transparent 0 12%, rgba(168, 220, 255, 0.65) 12% 16%, transparent 16% 30%),
+    radial-gradient(circle at 30% 80%, #ffffff 0 4%, transparent 5%),
+    radial-gradient(circle at 72% 62%, #d8f4ff 0 3%, transparent 4%);
+  --skin-anim: skin-rain 0.9s steps(4) infinite;
+  --skin-before-bg:
+    radial-gradient(circle at 20% 20%, #ffffff 0 4%, transparent 5%),
+    radial-gradient(circle at 64% 34%, #a8dcff 0 4%, transparent 5%);
+  --skin-before-anim: skin-fall 0.8s steps(3) infinite;
+  --skin-mix: screen;
+}
+
+.mut-icestorm {
+  --mut1: #bfeaff; --mut2: #a8dcff; --mut3: #ffffff;
+  --aura-anim: aura-shard;
+  --skin-bg:
+    repeating-conic-gradient(from 24deg at 50% 50%, transparent 0 20deg, rgba(191, 234, 255, 0.6) 20deg 24deg, transparent 24deg 50deg),
+    linear-gradient(135deg, transparent 36%, rgba(168, 220, 255, 0.45) 40%, transparent 44% 60%, rgba(255, 255, 255, 0.4) 64%, transparent 68%);
+  --skin-anim: skin-shard 1.4s steps(4) infinite;
+  --skin-before-bg:
+    repeating-linear-gradient(135deg, transparent 0 16%, rgba(255, 255, 255, 0.7) 16% 18%, transparent 18% 38%);
+  --skin-before-anim: skin-sweep 1.1s steps(4) infinite;
+  --skin-glyph: drop-shadow(0 0 calc(var(--px) * 1.8) #bfeaff);
+  --skin-mix: soft-light;
+}
+
+.mut-glacier {
+  --mut1: #8eeae8; --mut2: #2450b0; --mut3: #d9f6ff;
+  --aura-anim: aura-frost;
+  --skin-bg:
+    linear-gradient(180deg, rgba(217, 246, 255, 0.7), rgba(142, 234, 232, 0.4) 42%, rgba(36, 80, 176, 0.35)),
+    repeating-linear-gradient(70deg, transparent 0 18%, rgba(36, 80, 176, 0.55) 18% 21%, transparent 21% 44%);
+  --skin-anim: skin-breathe 2.6s steps(3) infinite;
+  --skin-before-bg:
+    linear-gradient(180deg, transparent 62%, rgba(255, 255, 255, 0.6));
+  --skin-before-inset: 0;
+  --skin-glyph: drop-shadow(0 0 calc(var(--px) * 2.4) #d9f6ff);
+  --skin-mix: soft-light;
+}
+
+/* ---------- STORM ---------- */
+
+.mut-static {
+  --mut1: #b98cff; --mut2: #ffffff; --mut3: #e2bcff;
+  --aura-anim: aura-static;
+  --skin-bg:
+    repeating-conic-gradient(from 0deg at 32% 28%, transparent 0 8deg, rgba(185, 140, 255, 0.65) 8deg 10deg, transparent 10deg 20deg),
+    repeating-conic-gradient(from 0deg at 70% 70%, transparent 0 10deg, rgba(255, 255, 255, 0.55) 10deg 12deg, transparent 12deg 24deg);
+  --skin-anim: skin-flicker 0.4s steps(1) infinite;
+  --skin-before-bg:
+    repeating-linear-gradient(0deg, transparent 0 3px, rgba(226, 188, 255, 0.5) 3px 4px, transparent 4px 7px);
+  --skin-before-anim: skin-static 0.3s steps(2) infinite;
+  --skin-glyph: drop-shadow(0 0 calc(var(--px) * 1.6) #b98cff);
+  --skin-mix: screen;
+}
+
+.mut-thunderclap {
+  --mut1: #ffe066; --mut2: #ffffff; --mut3: #b98cff;
+  --aura-anim: aura-bolt;
+  --skin-bg:
+    linear-gradient(115deg, transparent 0 42%, rgba(255, 255, 255, 0.95) 42% 47%, transparent 47% 62%, rgba(255, 224, 102, 0.9) 62% 66%, transparent 66%),
+    linear-gradient(-118deg, transparent 0 30%, rgba(255, 224, 102, 0.7) 30% 34%, transparent 34%);
+  --skin-anim: skin-bolt 1s steps(1) infinite;
+  --skin-before-bg:
+    linear-gradient(115deg, transparent 0 46%, rgba(255, 255, 255, 0.9) 46% 48%, transparent 48% 100%);
+  --skin-before-anim: skin-bolt 0.75s steps(1) infinite;
+  --skin-glyph: drop-shadow(0 0 calc(var(--px) * 2.4) #ffe066);
+  --skin-mix: screen;
+}
+
+.mut-supercell {
+  --mut1: #8a45d8; --mut2: #ffe066; --mut3: #ffffff;
+  --aura-anim: aura-vortex;
+  --skin-bg:
+    repeating-conic-gradient(from 0deg at 50% 50%, transparent 0 18deg, rgba(138, 69, 216, 0.7) 18deg 24deg, transparent 24deg 42deg),
+    radial-gradient(circle at 50% 50%, rgba(255, 224, 102, 0.35), transparent 58%);
+  --skin-anim: skin-spin 1.8s steps(8) infinite;
+  --skin-before-bg:
+    linear-gradient(110deg, transparent 0 42%, rgba(255, 255, 255, 0.8) 42% 45%, transparent 45% 60%, rgba(255, 224, 102, 0.8) 60% 63%, transparent 63%);
+  --skin-before-anim: skin-bolt 1.2s steps(1) infinite;
+  --skin-glyph: drop-shadow(0 0 calc(var(--px) * 2) #ffe066);
+  --skin-mix: soft-light;
+}
+
+/* ---------- AURORA ---------- */
+
+.mut-starfall {
+  --mut1: #ffffff; --mut2: #c9b6ff; --mut3: #ff9ae0;
+  --aura-anim: aura-star;
+  --skin-bg:
+    linear-gradient(135deg, transparent 0 34%, rgba(255, 255, 255, 0.85) 34% 37%, transparent 37% 52%, rgba(201, 182, 255, 0.7) 52% 55%, transparent 55%),
+    radial-gradient(circle at 78% 20%, #ffffff 0 4%, transparent 5%),
+    radial-gradient(circle at 24% 68%, #ff9ae0 0 3%, transparent 4%);
+  --skin-anim: skin-sweep 1.2s steps(5) infinite;
+  --skin-before-bg:
+    radial-gradient(circle at 34% 34%, #ffffff 0 2%, transparent 3%),
+    radial-gradient(circle at 64% 74%, #ffffff 0 2%, transparent 3%);
+  --skin-before-anim: skin-twinkle 1.1s steps(2) infinite;
+  --skin-glyph: drop-shadow(0 0 calc(var(--px) * 2) #ffffff);
+  --skin-mix: screen;
+}
+
+.mut-polar {
+  --mut1: #8eeae8; --mut2: #ff9ae0; --mut3: #c9b6ff;
+  --aura-anim: aura-wave;
+  --skin-bg:
+    linear-gradient(100deg, rgba(142, 234, 232, 0.65), transparent 30%, rgba(255, 154, 224, 0.7) 48%, transparent 66%, rgba(201, 182, 255, 0.6)),
+    linear-gradient(80deg, transparent 26%, rgba(255, 255, 255, 0.4) 50%, transparent 74%);
+  --skin-bg-size: 200% 100%, 160% 100%;
+  --skin-anim: skin-shimmer 2.4s steps(6) infinite;
+  --skin-before-bg:
+    repeating-linear-gradient(90deg, transparent 0 18%, rgba(255, 255, 255, 0.4) 18% 26%, transparent 26% 44%);
+  --skin-before-anim: skin-wave 2s steps(5) infinite;
+  --skin-mix: soft-light;
+}
+
+.mut-voidwave {
+  --mut1: #b98cff; --mut2: #2a0a4a; --mut3: #ff9ae0;
+  --aura-anim: aura-void;
+  --skin-bg:
+    repeating-linear-gradient(180deg, transparent 0 16%, rgba(42, 10, 74, 0.85) 16% 26%, transparent 26% 38%),
+    radial-gradient(circle at 50% 50%, rgba(185, 140, 255, 0.4), transparent 66%);
+  --skin-anim: skin-wave 1.8s steps(5) infinite;
+  --skin-before-bg:
+    linear-gradient(90deg, transparent, rgba(255, 154, 224, 0.55), transparent);
+  --skin-before-anim: skin-shimmer 2.2s steps(5) infinite;
+  --skin-glyph: drop-shadow(0 0 calc(var(--px) * 2.2) #b98cff);
+  --skin-mix: screen;
+}
+
+/* ---------- TORNADO ---------- */
+
+.mut-gust {
+  --mut1: #d8d0ff; --mut2: #9b8fc4; --mut3: #ffffff;
+  --aura-anim: aura-sweep;
+  --skin-bg:
+    repeating-linear-gradient(180deg, transparent 0 14%, rgba(216, 208, 255, 0.7) 14% 17%, transparent 17% 34%, rgba(155, 143, 196, 0.6) 34% 37%, transparent 37% 56%);
+  --skin-anim: skin-streak 0.55s steps(3) infinite;
+  --skin-before-bg:
+    repeating-linear-gradient(90deg, transparent 0 16%, rgba(255, 255, 255, 0.55) 16% 30%, transparent 30% 48%);
+  --skin-before-anim: skin-sweep 0.7s steps(3) infinite;
+  --skin-mix: screen;
+}
+
+.mut-cyclone {
+  --mut1: #9b8fc4; --mut2: #ffffff; --mut3: #c9b6ff;
+  --aura-anim: aura-vortex;
+  --skin-bg:
+    repeating-conic-gradient(from 0deg at 50% 50%, transparent 0 14deg, rgba(155, 143, 196, 0.75) 14deg 20deg, transparent 20deg 34deg),
+    repeating-conic-gradient(from 24deg at 50% 50%, transparent 0 20deg, rgba(255, 255, 255, 0.45) 20deg 23deg, transparent 23deg 44deg);
+  --skin-anim: skin-spin 1.6s steps(8) infinite;
+  --skin-before-bg:
+    radial-gradient(circle at 24% 30%, #ffffff 0 3%, transparent 4%),
+    radial-gradient(circle at 76% 66%, #c9b6ff 0 3%, transparent 4%);
+  --skin-before-anim: skin-orbit 2s steps(8) infinite;
+  --skin-mix: soft-light;
+}
+
+.mut-vortex {
+  --mut1: #8a45d8; --mut2: #c9b6ff; --mut3: #ffffff;
+  --aura-anim: aura-vortex;
+  --skin-bg:
+    repeating-radial-gradient(circle at 50% 50%, transparent 0 8%, rgba(138, 69, 216, 0.7) 8% 12%, transparent 12% 22%),
+    conic-gradient(from 0deg at 50% 50%, rgba(201, 182, 255, 0.5), transparent 25%, rgba(138, 69, 216, 0.5) 50%, transparent 75%, rgba(201, 182, 255, 0.5));
+  --skin-anim: skin-spin 2.4s steps(10) infinite;
+  --skin-before-bg:
+    radial-gradient(circle at 50% 50%, #ffffff 0 8%, transparent 12%);
+  --skin-before-anim: skin-glow 1.2s steps(2) infinite;
+  --skin-glyph: drop-shadow(0 0 calc(var(--px) * 2.4) #ffffff);
+  --skin-mix: soft-light;
+}
+
+/* ---------- METEOR ---------- */
+
+.mut-shootingstar {
+  --mut1: #ffd04a; --mut2: #ffffff; --mut3: #ff9a55;
+  --aura-anim: aura-star;
+  --skin-bg:
+    linear-gradient(135deg, transparent 0 30%, rgba(255, 208, 74, 0.9) 30% 34%, transparent 34% 48%, rgba(255, 255, 255, 0.8) 48% 51%, transparent 51%),
+    radial-gradient(circle at 76% 24%, #ffffff 0 5%, transparent 6%),
+    radial-gradient(circle at 28% 70%, #ff9a55 0 3%, transparent 4%);
+  --skin-anim: skin-sweep 1s steps(5) infinite;
+  --skin-before-bg:
+    radial-gradient(circle at 34% 36%, #ffffff 0 2%, transparent 3%),
+    radial-gradient(circle at 64% 78%, #ffd04a 0 2%, transparent 3%);
+  --skin-before-anim: skin-twinkle 1s steps(2) infinite;
+  --skin-glyph: drop-shadow(0 0 calc(var(--px) * 2) #ffd04a);
+  --skin-mix: screen;
+}
+
+.mut-impact {
+  --mut1: #ff7a3d; --mut2: #ffd04a; --mut3: #ffffff;
+  --aura-anim: aura-burst;
+  --skin-bg:
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.95) 0 8%, rgba(255, 208, 74, 0.8) 8% 20%, transparent 42%),
+    repeating-radial-gradient(circle at 50% 50%, transparent 0 12%, rgba(255, 122, 61, 0.7) 12% 17%, transparent 17% 32%);
+  --skin-anim: skin-burst 1.4s steps(5) infinite;
+  --skin-before-bg:
+    radial-gradient(circle at 24% 28%, #ffd04a 0 3%, transparent 4%),
+    radial-gradient(circle at 74% 30%, #ff7a3d 0 3%, transparent 4%),
+    radial-gradient(circle at 50% 80%, #ffffff 0 2%, transparent 3%);
+  --skin-before-anim: skin-orbit 1.8s steps(6) infinite;
+  --skin-glyph: drop-shadow(0 0 calc(var(--px) * 2.4) #ff7a3d);
+  --skin-mix: soft-light;
+}
+
+.mut-extinction {
+  --mut1: #c74e1f; --mut2: #ff3355; --mut3: #ffd04a;
+  --aura-anim: aura-ember;
+  --skin-bg:
+    repeating-linear-gradient(125deg, transparent 0 10%, rgba(199, 78, 31, 0.8) 10% 13%, transparent 13% 24%),
+    radial-gradient(circle at 50% 110%, rgba(255, 51, 85, 0.6), transparent 58%),
+    linear-gradient(180deg, rgba(36, 8, 4, 0.5), transparent 52%);
+  --skin-anim: skin-fall 0.8s steps(4) infinite;
+  --skin-before-bg:
+    radial-gradient(circle at 26% 24%, #ffd04a 0 4%, transparent 5%),
+    radial-gradient(circle at 70% 48%, #ff3355 0 3%, transparent 4%),
+    radial-gradient(circle at 42% 76%, #ff7a3d 0 3%, transparent 4%);
+  --skin-before-anim: skin-rise 1.2s steps(4) infinite;
+  --skin-glyph: drop-shadow(0 0 calc(var(--px) * 2.2) #ff3355);
+  --skin-mix: soft-light;
+}
+
+/* ---------- PRISM ---------- */
+
+.mut-refraction {
+  --mut1: #8eeae8; --mut2: #ff9ae0; --mut3: #ffffff;
+  --aura-anim: aura-prism;
+  --skin-bg:
+    repeating-conic-gradient(from 18deg at 50% 50%, transparent 0 16deg, rgba(142, 234, 232, 0.65) 16deg 20deg, transparent 20deg 40deg),
+    linear-gradient(118deg, rgba(255, 154, 224, 0.45) 0 18%, rgba(255, 208, 74, 0.35) 18% 34%, rgba(88, 160, 247, 0.4) 34% 52%, transparent 70%);
+  --skin-anim: skin-hue 2.4s steps(6) infinite;
+  --skin-before-bg:
+    linear-gradient(118deg, transparent 36%, rgba(255, 255, 255, 0.8) 36% 40%, transparent 40% 62%, rgba(142, 234, 232, 0.8) 62% 66%, transparent 66%);
+  --skin-before-anim: skin-sweep 1.3s steps(5) infinite;
+  --skin-mix: soft-light;
+}
+
+.mut-spectrum {
+  --mut1: #ffd04a; --mut2: #58cf7f; --mut3: #58a0f7;
+  --aura-anim: aura-prism;
+  --skin-bg: linear-gradient(
+    118deg,
+    rgba(255, 95, 210, 0.62) 0 10%,
+    rgba(255, 154, 85, 0.58) 10% 20%,
+    rgba(255, 208, 74, 0.58) 20% 30%,
+    rgba(88, 207, 127, 0.58) 30% 40%,
+    rgba(73, 188, 209, 0.62) 40% 50%,
+    rgba(88, 160, 247, 0.62) 50% 60%,
+    rgba(185, 140, 255, 0.62) 60% 70%,
+    transparent 70%
+  );
+  --skin-bg-size: 170% 170%;
+  --skin-anim: skin-hue 2.6s steps(7) infinite;
+  --skin-before-bg:
+    repeating-linear-gradient(90deg, transparent 0 18%, rgba(255, 255, 255, 0.5) 18% 26%, transparent 26% 44%);
+  --skin-before-anim: skin-shimmer 1.4s steps(5) infinite;
+  --skin-mix: soft-light;
+}
+
+.mut-prismatic {
+  --mut1: #ff9ae0; --mut2: #8eeae8; --mut3: #ffffff;
+  --aura-anim: aura-prism;
+  --skin-bg:
+    repeating-conic-gradient(from 12deg at 50% 50%, rgba(255, 154, 224, 0.55) 0 10deg, transparent 10deg 22deg, rgba(142, 234, 232, 0.55) 22deg 32deg, transparent 32deg 48deg),
+    radial-gradient(circle at 50% 50%, rgba(255, 255, 255, 0.45), transparent 64%);
+  --skin-anim: skin-shimmer 1.8s steps(6) infinite;
+  --skin-before-bg:
+    linear-gradient(135deg, transparent 30%, rgba(255, 255, 255, 0.6) 30% 33%, transparent 33% 58%, rgba(255, 154, 224, 0.6) 58% 61%, transparent 61%);
+  --skin-before-anim: skin-hue 2s steps(6) infinite;
+  --skin-glyph: drop-shadow(0 0 calc(var(--px) * 2) #ffffff);
+  --skin-mix: soft-light;
+}
+
+/* ---------- VOLCANO ---------- */
+
+.mut-cinder {
+  --mut1: #ff7a3d; --mut2: #ffd04a; --mut3: #fff4b0;
+  --aura-anim: aura-ember;
+  --skin-bg:
+    radial-gradient(circle at 24% 82%, #ffd04a 0 5%, transparent 6%),
+    radial-gradient(circle at 68% 62%, #ff7a3d 0 4%, transparent 5%),
+    radial-gradient(circle at 44% 32%, #fff4b0 0 3%, transparent 4%),
+    radial-gradient(circle at 84% 20%, #c74e1f 0 4%, transparent 5%);
+  --skin-anim: skin-rise 1.4s steps(5) infinite;
+  --skin-before-bg:
+    linear-gradient(180deg, transparent, rgba(255, 208, 74, 0.4) 70%, transparent);
+  --skin-before-anim: skin-rise 1s steps(4) infinite;
+  --skin-glyph: drop-shadow(0 0 calc(var(--px) * 1.8) #ff7a3d);
+  --skin-mix: screen;
+}
+
+.mut-magma {
+  --mut1: #ff5a2a; --mut2: #ffd04a; --mut3: #fff4b0;
+  --aura-anim: aura-lava;
+  --skin-bg:
+    linear-gradient(115deg, transparent 0 36%, rgba(255, 90, 42, 0.9) 36% 43%, transparent 43% 56%, rgba(255, 208, 74, 0.85) 56% 61%, transparent 61%),
+    linear-gradient(62deg, transparent 0 16%, rgba(255, 122, 61, 0.8) 16% 23%, transparent 23% 48%, rgba(255, 208, 74, 0.8) 48% 54%, transparent 54%);
+  --skin-anim: skin-pulse 1.2s steps(2) infinite;
+  --skin-before-bg:
+    radial-gradient(circle at 30% 40%, #fff4b0 0 3%, transparent 4%),
+    radial-gradient(circle at 72% 66%, #ffd04a 0 3%, transparent 4%);
+  --skin-before-anim: skin-rise 0.9s steps(3) infinite;
+  --skin-glyph: drop-shadow(0 0 calc(var(--px) * 2.6) #ff5a2a);
+  --skin-mix: screen;
+}
+
+.mut-caldera {
+  --mut1: #ff3355; --mut2: #ff9a55; --mut3: #ffd04a;
+  --aura-anim: aura-burst;
+  --skin-bg:
+    radial-gradient(circle at 50% 110%, rgba(255, 51, 85, 0.85) 0 22%, rgba(255, 154, 85, 0.6) 22% 44%, transparent 66%),
+    repeating-conic-gradient(from 0deg at 50% 100%, transparent 0 14deg, rgba(255, 208, 74, 0.55) 14deg 18deg, transparent 18deg 36deg);
+  --skin-anim: skin-burst 1.8s steps(6) infinite;
+  --skin-before-bg:
+    linear-gradient(180deg, transparent, rgba(36, 8, 4, 0.45) 70%);
+  --skin-before-anim: skin-rise 1.6s steps(5) infinite;
+  --skin-glyph: drop-shadow(0 0 calc(var(--px) * 2.8) #ff3355);
+  --skin-mix: soft-light;
+}
+
+/* ---------- SOLAR ---------- */
+
+.mut-flare {
+  --mut1: #ffe066; --mut2: #ff9a55; --mut3: #ffffff;
+  --aura-anim: aura-flare;
+  --skin-bg:
+    radial-gradient(circle at 78% 12%, #fff4b0 0 10%, rgba(255, 208, 74, 0.8) 10% 22%, transparent 46%),
+    repeating-conic-gradient(from 0deg at 78% 12%, rgba(255, 244, 176, 0.65) 0 4deg, transparent 4deg 28deg);
+  --skin-anim: skin-glow 1.4s steps(3) infinite;
+  --skin-before-bg:
+    linear-gradient(90deg, transparent 34%, rgba(255, 154, 85, 0.7) 34% 38%, transparent 38% 62%, rgba(255, 244, 176, 0.7) 62% 66%, transparent 66%);
+  --skin-before-anim: skin-flare 1.6s steps(4) infinite;
+  --skin-glyph: drop-shadow(0 0 calc(var(--px) * 2.2) #ffe066);
+  --skin-mix: soft-light;
+}
+
+.mut-corona {
+  --mut1: #fff4b0; --mut2: #ffe066; --mut3: #ffffff;
+  --aura-anim: aura-corona;
+  --skin-bg:
+    radial-gradient(circle at 50% 46%, rgba(255, 255, 255, 0.9) 0 14%, rgba(255, 244, 176, 0.8) 14% 30%, transparent 52%),
+    repeating-radial-gradient(circle at 50% 46%, transparent 0 12%, rgba(255, 224, 102, 0.65) 12% 16%, transparent 16% 28%);
+  --skin-anim: skin-glow 2s steps(3) infinite;
+  --skin-before-bg:
+    repeating-conic-gradient(from 0deg at 50% 46%, rgba(255, 255, 255, 0.7) 0 3deg, transparent 3deg 26deg);
+  --skin-before-anim: skin-spin 3s steps(10) infinite;
+  --skin-glyph: drop-shadow(0 0 calc(var(--px) * 2.8) #fff4b0);
+  --skin-mix: soft-light;
+}
+
+.mut-solarwind {
+  --mut1: #ffd04a; --mut2: #ffffff; --mut3: #ff9a55;
+  --aura-anim: aura-sweep;
+  --skin-bg:
+    repeating-linear-gradient(180deg, transparent 0 10%, rgba(255, 208, 74, 0.7) 10% 12%, transparent 12% 26%, rgba(255, 255, 255, 0.55) 26% 28%, transparent 28% 44%);
+  --skin-anim: skin-streak 0.5s steps(3) infinite;
+  --skin-before-bg:
+    radial-gradient(circle at 20% 30%, #ffffff 0 3%, transparent 4%),
+    radial-gradient(circle at 62% 50%, #ffd04a 0 3%, transparent 4%),
+    radial-gradient(circle at 82% 76%, #ff9a55 0 3%, transparent 4%);
+  --skin-before-anim: skin-sweep 0.7s steps(3) infinite;
+  --skin-glyph: drop-shadow(0 0 calc(var(--px) * 2) #ffd04a);
+  --skin-mix: screen;
+}
+
+/* ---------- BLOOD MOON ---------- */
+
+.mut-crimson {
+  --mut1: #ff3355; --mut2: #ffb3c0; --mut3: #ffffff;
+  --aura-anim: aura-blood;
+  --skin-bg:
+    radial-gradient(circle at 50% 40%, rgba(255, 51, 85, 0.85) 0 20%, rgba(160, 24, 69, 0.6) 20% 48%, transparent 72%),
+    linear-gradient(180deg, rgba(92, 15, 36, 0.55), transparent 58%);
+  --skin-anim: skin-pulse 1.8s steps(2) infinite;
+  --skin-before-bg:
+    radial-gradient(circle at 30% 26%, rgba(255, 179, 192, 0.9) 0 5%, transparent 6%),
+    radial-gradient(circle at 72% 64%, rgba(255, 51, 85, 0.8) 0 4%, transparent 5%);
+  --skin-before-anim: skin-glow 2.2s steps(3) infinite;
+  --skin-glyph: drop-shadow(0 0 calc(var(--px) * 2.4) #ff3355);
+  --skin-mix: soft-light;
+}
+
+.mut-bloodtide {
+  --mut1: #a01845; --mut2: #ff3355; --mut3: #ffb3c0;
+  --aura-anim: aura-wave;
+  --skin-bg:
+    repeating-linear-gradient(180deg, transparent 0 14%, rgba(160, 24, 69, 0.8) 14% 22%, transparent 22% 34%),
+    linear-gradient(180deg, transparent 34%, rgba(255, 51, 85, 0.45) 100%);
+  --skin-anim: skin-wave 1.5s steps(5) infinite;
+  --skin-before-bg:
+    repeating-linear-gradient(90deg, transparent 0 18%, rgba(255, 179, 192, 0.5) 18% 24%, transparent 24% 42%);
+  --skin-before-anim: skin-drip 1.8s steps(4) infinite;
+  --skin-glyph: drop-shadow(0 0 calc(var(--px) * 2.2) #ff3355);
+  --skin-mix: soft-light;
+}
+
+.mut-redeclipse {
+  --mut1: #ff3355; --mut2: #5c0f24; --mut3: #ffb3c0;
+  --aura-anim: aura-eclipse;
+  --skin-bg:
+    radial-gradient(circle at 50% 50%, #180208 0 20%, rgba(92, 15, 36, 0.95) 20% 34%, rgba(255, 51, 85, 0.8) 34% 40%, transparent 62%),
+    repeating-conic-gradient(from 0deg at 50% 50%, transparent 0 14deg, rgba(255, 51, 85, 0.5) 14deg 18deg, transparent 18deg 34deg);
+  --skin-anim: skin-glow 2.2s steps(3) infinite;
+  --skin-before-bg:
+    repeating-radial-gradient(circle at 50% 50%, transparent 0 12%, rgba(255, 179, 192, 0.45) 12% 15%, transparent 15% 30%);
+  --skin-before-anim: skin-orbit 3s steps(12) infinite;
+  --skin-glyph: drop-shadow(0 0 calc(var(--px) * 2.6) #ff3355);
+  --skin-mix: screen;
+}
+
+/* ---------- SUPERNOVA ---------- */
+
+.mut-starburst {
+  --mut1: #ffffff; --mut2: #ffd04a; --mut3: #ff9ae0;
+  --aura-anim: aura-star;
+  --skin-bg:
+    radial-gradient(circle at 50% 50%, #ffffff 0 10%, rgba(255, 208, 74, 0.85) 10% 22%, transparent 48%),
+    repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 255, 255, 0.8) 0 3deg, transparent 3deg 27deg);
+  --skin-anim: skin-burst 1.2s steps(5) infinite;
+  --skin-before-bg:
+    radial-gradient(circle at 26% 28%, #ffffff 0 3%, transparent 4%),
+    radial-gradient(circle at 74% 30%, #ff9ae0 0 3%, transparent 4%),
+    radial-gradient(circle at 50% 78%, #ffd04a 0 3%, transparent 4%);
+  --skin-before-anim: skin-twinkle 0.9s steps(2) infinite;
+  --skin-glyph: drop-shadow(0 0 calc(var(--px) * 2.6) #ffffff);
+  --skin-mix: soft-light;
+}
+
+.mut-hypernova {
+  --mut1: #ff9ae0; --mut2: #ffffff; --mut3: #ffd04a;
+  --aura-anim: aura-burst;
+  --skin-bg:
+    radial-gradient(circle at 50% 50%, #ffffff 0 8%, rgba(255, 154, 224, 0.9) 8% 24%, transparent 44%),
+    repeating-radial-gradient(circle at 50% 50%, transparent 0 10%, rgba(255, 208, 74, 0.7) 10% 14%, transparent 14% 26%),
+    repeating-conic-gradient(from 0deg at 50% 50%, rgba(255, 255, 255, 0.6) 0 2deg, transparent 2deg 22deg);
+  --skin-anim: skin-burst 0.9s steps(4) infinite;
+  --skin-before-bg:
+    linear-gradient(90deg, transparent 44%, rgba(255, 255, 255, 0.8) 44% 56%, transparent 56%),
+    linear-gradient(180deg, transparent 44%, rgba(255, 255, 255, 0.8) 44% 56%, transparent 56%);
+  --skin-before-anim: skin-glow 0.7s steps(2) infinite;
+  --skin-glyph: drop-shadow(0 0 calc(var(--px) * 3) #ff9ae0);
+  --skin-mix: soft-light;
+}
+
+.mut-bigbang {
+  --mut1: #ffffff; --mut2: #ff9ae0; --mut3: #ffd04a;
+  --aura-anim: aura-bigbang;
+  --skin-bg:
+    radial-gradient(circle at 50% 50%, #ffffff 0 6%, rgba(255, 154, 224, 0.9) 6% 18%, rgba(255, 208, 74, 0.6) 18% 30%, transparent 54%),
+    repeating-conic-gradient(from 0deg at 50% 50%, transparent 0 12deg, rgba(255, 255, 255, 0.7) 12deg 15deg, transparent 15deg 30deg),
+    conic-gradient(from 0deg at 50% 50%, rgba(255, 154, 224, 0.5), transparent 20%, rgba(88, 160, 247, 0.45) 40%, transparent 60%, rgba(255, 208, 74, 0.5) 80%, transparent);
+  --skin-anim: skin-spin 2.8s steps(14) infinite;
+  --skin-before-bg:
+    radial-gradient(circle at 22% 24%, #ffffff 0 2%, transparent 3%),
+    radial-gradient(circle at 78% 26%, #ffd04a 0 2%, transparent 3%),
+    radial-gradient(circle at 30% 76%, #ff9ae0 0 2%, transparent 3%),
+    radial-gradient(circle at 72% 78%, #ffffff 0 2%, transparent 3%);
+  --skin-before-anim: skin-orbit 2.4s steps(10) infinite;
+  --skin-glyph: drop-shadow(0 0 calc(var(--px) * 3.2) #ffffff);
+  --skin-mix: soft-light;
+}
+
+/* ---------- shared keyframes ---------- */
+
+@keyframes skin-sweep {
+  to { background-position: 140% 0, 0 0, 0 0, 0 0; }
+}
+
+@keyframes skin-fall {
+  to { background-position: 0 26%, 0 0, 0 0, 0 0; }
+}
+
+@keyframes skin-rise {
+  to { background-position: 0 -26%, 0 0, 0 0, 0 0; }
+}
+
+@keyframes skin-drift {
+  to { background-position: 120% 0, 0 0, 0 0, 0 0; }
+}
+
+@keyframes skin-rain {
+  to { background-position: 0 20%, 0 0, 0 0, 0 0; }
+}
+
+@keyframes skin-streak {
+  to { background-position: 0 -18%, 0 0, 0 0, 0 0; }
+}
+
+@keyframes skin-wave {
+  50% { background-position: 0 6%, 8% 0, 0 0, 0 0; }
+}
+
+@keyframes skin-shimmer {
+  to { background-position: 150% 0, -60% 0, 0 0, 0 0; }
+}
+
+@keyframes skin-glow {
+  50% { filter: brightness(1.6) saturate(1.15); }
+}
+
+@keyframes skin-pulse {
+  50% { filter: brightness(1.45) saturate(1.25); }
+}
+
+@keyframes skin-breathe {
+  50% { transform: scale(1.05); filter: brightness(1.3); }
+}
+
+@keyframes skin-flicker {
+  0%, 100% { opacity: 1; }
+  40% { opacity: 0.35; }
+  60% { opacity: 1; }
+}
+
+@keyframes skin-blink {
+  50% { opacity: 0.15; }
+}
+
+@keyframes skin-spin {
+  50% { transform: rotate(5deg) scale(1.12); }
+}
+
+@keyframes skin-shard {
+  50% { transform: scale(1.04) skewX(2deg); }
+}
+
+@keyframes skin-storm {
+  50% { transform: translateX(calc(var(--px) * 0.6)) skewX(-3deg); }
+}
+
+@keyframes skin-bolt {
+  0%, 100% { opacity: 0.7; }
+  45% { opacity: 1; filter: brightness(1.9); }
+  55% { opacity: 0.25; }
+}
+
+@keyframes skin-ice {
+  50% { filter: brightness(1.32); }
+}
+
+@keyframes skin-burst {
+  0% { opacity: 0.45; transform: scale(0.82); }
+  45% { opacity: 1; transform: scale(1.14); }
+  100% { opacity: 0.8; transform: scale(1); }
+}
+
+@keyframes skin-hue {
+  to { background-position: 70% 20%, 0 0, 0 0, 0 0; filter: hue-rotate(180deg); }
+}
+
+@keyframes skin-twinkle {
+  50% { opacity: 0.2; transform: translateY(calc(var(--px) * -1)); }
+}
+
+@keyframes skin-orbit {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes skin-ripple {
+  50% { transform: scaleX(1.15); opacity: 0.5; }
+}
+
+@keyframes skin-heat {
+  50% { transform: translateY(calc(var(--px) * -0.8)) skewX(3deg); }
+}
+
+@keyframes skin-flare {
+  50% { opacity: 0.35; transform: scaleX(1.2); }
+}
+
+@keyframes skin-drip {
+  to { background-position: 0 22%, 0 0, 0 0, 0 0; }
+}
+
+@keyframes skin-static {
+  50% { background-position: 0 calc(var(--px) * 2), 0 0, 0 0, 0 0; }
+}
+
+/* ---------- aura keyframes ---------- */
+
+@keyframes aura-pulse {
+  50% { opacity: 0.45; transform: scale(1.04); }
+}
+
+@keyframes aura-sweep {
+  50% { background-position: 18% 0, 40% 0; }
+}
+
+@keyframes aura-fall {
+  to { background-position: 0 20%, 0 0; }
+}
+
+@keyframes aura-rise {
+  to { background-position: 0 -22%, 0 0; }
+}
+
+@keyframes aura-wave {
+  50% { background-position: 0 0, 30% 10%; }
+}
+
+@keyframes aura-flicker {
+  0%, 100% { opacity: 0.8; }
+  40% { opacity: 0.35; }
+  60% { opacity: 1; }
+}
+
+@keyframes aura-flare {
+  50% { opacity: 1; transform: scale(1.07); filter: drop-shadow(0 0 calc(var(--px) * 13) var(--mut2)); }
+}
+
+@keyframes aura-ember {
+  to { background-position: 0 -28%, 0 0; }
+}
+
+@keyframes aura-frost {
+  50% { opacity: 0.55; transform: scale(1.02); }
+}
+
+@keyframes aura-storm {
+  0%, 100% { opacity: 0.72; }
+  45% { opacity: 0.38; }
+  55% { opacity: 1; }
+}
+
+@keyframes aura-shard {
+  50% { transform: rotate(3deg) scale(1.04); }
+}
+
+@keyframes aura-void {
+  50% { opacity: 0.45; filter: brightness(0.55); }
+}
+
+@keyframes aura-star {
+  50% { opacity: 1; transform: scale(1.1); }
+}
+
+@keyframes aura-spin {
+  to { transform: rotate(360deg); }
+}
+
+@keyframes aura-vortex {
+  to { transform: rotate(-360deg); }
+}
+
+@keyframes aura-burst {
+  50% { transform: scale(1.14); opacity: 1; }
+}
+
+@keyframes aura-prism {
+  50% { filter: hue-rotate(130deg) drop-shadow(0 0 calc(var(--px) * 10) var(--mut2)); }
+}
+
+@keyframes aura-lava {
+  50% { filter: brightness(1.55) drop-shadow(0 0 calc(var(--px) * 11) var(--mut1)); }
+}
+
+@keyframes aura-blood {
+  50% { opacity: 0.5; transform: scale(0.98); }
+}
+
+@keyframes aura-eclipse {
+  50% { filter: brightness(0.55) saturate(1.5); }
+}
+
+@keyframes aura-corona {
+  50% { opacity: 1; transform: scale(1.12); filter: drop-shadow(0 0 calc(var(--px) * 15) var(--mut1)); }
+}
+
+@keyframes aura-bigbang {
+  50% { transform: scale(1.2) rotate(12deg); opacity: 1; }
+}
+
+@keyframes aura-snow {
+  to { background-position: 0 16%, 0 0; }
+}
+
+@keyframes aura-static {
+  0%, 100% { opacity: 0.9; }
+  25% { opacity: 0.4; }
+  50% { opacity: 0.85; }
+  75% { opacity: 0.5; }
+}
+
+@keyframes aura-bolt {
+  0%, 100% { opacity: 0.7; }
+  45% { opacity: 1; filter: brightness(1.6); }
+  55% { opacity: 0.3; }
+}
+
+@keyframes aura-whiteout {
+  50% { opacity: 1; transform: scale(1.08); filter: brightness(1.5); }
+}
+
+@keyframes aura-spark {
+  50% {
+    background-position: calc(var(--px) * 2.5) calc(var(--px) * 2.5);
+    opacity: 0.75;
+  }
+}
+
+@keyframes aura-scan {
+  0%, 100% { opacity: 0.12; transform: translateY(-30%); }
+  50% { opacity: 0.55; transform: translateY(30%); }
+}
+
+@keyframes mutation-flash {
+  0% { opacity: 0.72; }
+  38% { opacity: 0.42; }
+  100% { opacity: 0; }
+}
+
+@keyframes badge-sweep {
+  to { background-position: 36px 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tile[class*='mut-'] .tile-skin,
+  .tile[class*='mut-'] .tile-skin::before,
+  .tile[class*='mut-'] .tile-skin::after,
+  .mutation-aura,
+  .mutation-aura::before,
+  .mutation-aura::after,
+  .mutation-badge[class*='mut-']::before,
+  .mutation-flash {
+    animation: none !important;
+  }
+}

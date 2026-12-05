@@ -589,7 +589,7 @@ function AdminPanel({ save, account, forced, forceNote, onAdminAction, onForce, 
             {weather.mutations.map((m) => <option key={m.id} value={m.id}>{m.name} · ×{m.luck} LUCK</option>)}
           </select>
         </label>
-        {selected && <p className={`admin-mutation-preview wx-${weather.kind}`}>
+        {selected && <p className={`admin-mutation-preview wx-${weather.kind} mut-${selected.id}`}>
           <PixelIcon name={weather.icon} size={2}/>
           <b>{selected.name}</b>
           <span>×{selected.luck} LUCK</span>

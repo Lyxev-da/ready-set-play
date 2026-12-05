@@ -71,7 +71,7 @@ describe('weather', () => {
       const hit = rollMutation(weather, () => 0);
       expect(hit).not.toBeNull();
       expect(hit?.weatherId).toBe(weather.id);
-      expect(hit?.skin).toBe(weather.skin);
+      expect(hit?.skin).toBe(mutationById(weather, hit!.id)?.skin);
       expect(weather.mutations.some((m) => m.id === hit?.id)).toBe(true);
       expect(hit?.luck).toBeGreaterThan(1);
     }
@@ -106,6 +106,24 @@ describe('weather', () => {
     expect(mutation?.luck).toBe(20);
     expect(mutation?.weatherId).toBe('supernova');
     expect(mutationById(weather, 'redeclipse')).toBeNull();
+  });
+
+  it('gives every mutation its own skin and effect palette', () => {
+    const skins = new Set<string>();
+    let count = 0;
+    for (const weather of WEATHERS) {
+      for (const mutation of weather.mutations) {
+        const decorated = mutationById(weather, mutation.id)!;
+        expect(decorated.skin.length).toBeGreaterThan(0);
+        expect(skins.has(decorated.skin)).toBe(false);
+        expect(decorated.accent).toMatch(/^#[0-9a-f]{6}$/i);
+        expect(decorated.accent2).toMatch(/^#[0-9a-f]{6}$/i);
+        skins.add(decorated.skin);
+        count++;
+      }
+    }
+    expect(count).toBe(44);
+    expect(skins.size).toBe(44);
   });
 
   it('formats countdowns as m:ss', () => {
