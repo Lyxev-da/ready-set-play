@@ -1,12 +1,14 @@
 import { Button } from '@/components/ui/button';
-import { useMemo } from 'react';
+import { useEffect, useMemo, useRef } from 'react';
 import { GLYPHS } from '../game/glyphs';
+import { mountTileFx } from '../game/mutationFx';
 import { analyze, finalMats, toDigits } from '../game/patterns';
 /**
  * One digit block: a procedural 16×20 pixel texture with a 5×7 bitmap digit
- * on top. Size comes from the --px custom property (one texel).
+ * on top. Size comes from the --px custom property (one texel). Mutated rolls
+ * add a tiny canvas behind the glyph, drawn at native tile resolution.
  */
-export function Tile({ ch, mat, animKey = 0, anim = '', live = false, nudge = false, onNudge, flipping = false, label, skin = null, power = 0, }) {
+export function Tile({ ch, mat, animKey = 0, anim = '', live = false, nudge = false, onNudge, flipping = false, label, mutation = null, seed = 0, }) {
     const d = GLYPHS[ch] ?? GLYPHS['?'];
     const cls = [
         'tile',
@@ -16,18 +18,16 @@ export function Tile({ ch, mat, animKey = 0, anim = '', live = false, nudge = fa
         flipping ? 'is-flipping' : '',
         onNudge ? 'is-nudgeable' : '',
         mat >= 3 ? 'shiny' : '',
-        skin ? `mut-${skin}` : '',
-        skin && power >= 5 ? 'mut-major' : skin && power >= 3 ? 'mut-strong' : '',
     ]
         .filter(Boolean)
         .join(' ');
     const face = (<>
       <i className="tile-face"/>
+      {mutation ? <TileFx mutation={mutation} seed={seed}/> : null}
       <svg className={`tile-glyph${nudge ? ' nudge' : ''}`} viewBox="0 0 5.5 7.5" shapeRendering="crispEdges" aria-hidden="true">
         <path className="g-sh" d={d} transform="translate(0.5 0.5)"/>
         <path className="g-ink" d={d}/>
       </svg>
-      {skin ? <i className="tile-skin" aria-hidden="true"/> : null}
     </>);
     return (<div className="tile-slot">
       {onNudge ? (<Button variant="arcade" size="arcade" key={animKey} type="button" className={cls} onClick={onNudge} aria-label={label ?? 'Nudge this digit'} disabled={flipping}>
@@ -36,6 +36,16 @@ export function Tile({ ch, mat, animKey = 0, anim = '', live = false, nudge = fa
           {face}
         </div>)}
     </div>);
+}
+/** Low-resolution pixel effect drawn beneath the digit glyph. */
+function TileFx({ mutation, seed }) {
+    const ref = useRef(null);
+    useEffect(() => {
+        if (!mutation)
+            return;
+        return mountTileFx(ref.current, mutation, seed);
+    }, [mutation, seed]);
+    return <canvas ref={ref} className="tile-fx" width={16} height={20} aria-hidden="true"/>;
 }
 /** A whole number as small tiles, for lists. Materials are derived from its patterns unless given. */
 export function MiniNumber({ digits, mats, dim = false }) {

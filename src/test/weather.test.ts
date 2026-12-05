@@ -108,14 +108,18 @@ describe('weather', () => {
     expect(mutationById(weather, 'redeclipse')).toBeNull();
   });
 
-  it('gives every mutation its own skin and effect palette', () => {
+  it('gives every mutation its own pixel effect and palette', () => {
     const skins = new Set<string>();
     let count = 0;
     for (const weather of WEATHERS) {
       for (const mutation of weather.mutations) {
         const decorated = mutationById(weather, mutation.id)!;
-        expect(decorated.skin.length).toBeGreaterThan(0);
+        expect(decorated.skin).toBe(mutation.id);
         expect(skins.has(decorated.skin)).toBe(false);
+        expect(decorated.fx.length).toBeGreaterThan(0);
+        expect(decorated.palette.length).toBeGreaterThanOrEqual(3);
+        expect(decorated.accent).toBe(decorated.palette[0]);
+        expect(decorated.accent2).toBe(decorated.palette[1]);
         expect(decorated.accent).toMatch(/^#[0-9a-f]{6}$/i);
         expect(decorated.accent2).toMatch(/^#[0-9a-f]{6}$/i);
         skins.add(decorated.skin);

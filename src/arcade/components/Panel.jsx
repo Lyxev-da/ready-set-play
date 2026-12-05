@@ -4,7 +4,7 @@ import { PATTERNS, TIERS } from '../game/patterns';
 import { EVOLVE_MAX, EVOLVE_NAMES, evolveIconFor, familyName, digitsOf, UPGRADE_GROUPS, QUESTS, upTierOf, upgradesFor, } from '../game/state';
 import { boardPubkey, setDevPublish, syncBoard, useBoard } from '../game/board';
 import { fmt, fmtRarity, fmtShort } from '../game/format';
-import { formatClock, setWeatherOverride, useWeather, WEATHERS, WEATHER_WINDOW_MS } from '../game/weather';
+import { formatClock, mutationById, setWeatherOverride, useWeather, WEATHERS, WEATHER_WINDOW_MS } from '../game/weather';
 import { MiniNumber } from './Tile';
 import { PixelIcon } from './PixelIcon';
 import { Txt } from './Txt';
@@ -554,6 +554,7 @@ function AdminPanel({ save, account, forced, forceNote, onAdminAction, onForce, 
     const [mutationId, setMutationId] = useState(weather.mutations[0]?.id ?? '');
     const selectedMutation = weather.mutations.some((m) => m.id === mutationId) ? mutationId : weather.mutations[0]?.id ?? '';
     const selected = weather.mutations.find((m) => m.id === selectedMutation);
+    const selectedFx = selected ? mutationById(weather, selected.id) : null;
     const chooseWeather = (id) => {
         setWeatherOverride(id);
         setMutationId('');
@@ -589,7 +590,7 @@ function AdminPanel({ save, account, forced, forceNote, onAdminAction, onForce, 
             {weather.mutations.map((m) => <option key={m.id} value={m.id}>{m.name} · ×{m.luck} LUCK</option>)}
           </select>
         </label>
-        {selected && <p className={`admin-mutation-preview wx-${weather.kind} mut-${selected.id}`}>
+        {selected && selectedFx && <p className="admin-mutation-preview has-mutation" style={{ '--mut1': selectedFx.palette[0], '--mut2': selectedFx.palette[1], '--mut3': selectedFx.palette[2] }}>
           <PixelIcon name={weather.icon} size={2}/>
           <b>{selected.name}</b>
           <span>×{selected.luck} LUCK</span>

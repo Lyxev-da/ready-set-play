@@ -1,6 +1,7 @@
 import { Button } from '@/components/ui/button';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { Fx } from '../game/fx';
+import { mountAuraFx } from '../game/mutationFx';
 import { TIERS, tierOf } from '../game/patterns';
 import { baseLuck, chargeEvery, effectiveLuck, isCharged, nudgeCap, nudgeEvery } from '../game/state';
 import { useCountUp } from '../game/useCountUp';
@@ -148,20 +149,25 @@ export function Stage({ view, save, busy, canNudge, api, onRoll, onNudge, onAuto
     const announce = done
         ? `Rolled ${view.digits.join(' ')}. ${TIERS[tier].name}. Rarity times ${fmt(view.rarity)}. ${view.hits.length ? view.hits.map((h) => h.label).join(', ') : 'No pattern'}.${view.mutation ? ` Sky mutation ${view.mutation.name}, times ${view.mutation.luck} luck.` : ''}`
         : '';
-    return (<section ref={root} className={`stage${dark ? ' is-dark' : ''}${done && tier === 8 ? ' is-glitch' : ''}${done && tier === 11 ? ' is-break' : ''}${done && tier === 9 ? ' is-eclipse' : ''}${view.mutation ? ` mut-${view.mutation.skin}` : ''}`} style={{ '--px': `${px}px`, '--tint': TIERS[tier].color }} aria-label="Roll stage">
+    const mutPalette = view.mutation?.palette;
+    const stageVars = {
+        '--px': `${px}px`,
+        '--tint': TIERS[tier].color,
+        ...(mutPalette ? { '--mut1': mutPalette[0], '--mut2': mutPalette[1], '--mut3': mutPalette[2] ?? mutPalette[0] } : {}),
+    };
+    return (<section ref={root} className={`stage${dark ? ' is-dark' : ''}${done && tier === 8 ? ' is-glitch' : ''}${done && tier === 11 ? ' is-break' : ''}${done && tier === 9 ? ' is-eclipse' : ''}${view.mutation ? ' has-mutation' : ''}`} style={stageVars} aria-label="Roll stage">
       <canvas ref={back} className="fx-canvas" aria-hidden="true"/>
       <WeatherLayer announce/>
       <div className="blackout" aria-hidden="true"/>
       {done && tier >= 6 && <i key={`tint-${view.id}`} className="tier-tint" aria-hidden="true"/>}
-      {done && view.mutation && <i key={`mflash-${view.id}`} className={`mutation-flash mut-${view.mutation.skin}`} aria-hidden="true"/>}
 
       <div ref={inner} className="stage-inner">
         <div className="wall">
           <Banner view={view}/>
 
           <div className="tray-wrap">
-            {view.mutation && <i key={`aura-${view.id}`} className={`mutation-aura mut-${view.mutation.skin}`} aria-hidden="true"/>}
-            <div ref={tray} className={`tray tense-${view.tension}${dark ? ' tremble' : ''}${nudgeable ? ' is-nudgeable' : ''}${view.mutation ? ` mut-${view.mutation.skin}` : ''}`} role="img" aria-label={view.phase === 'idle'
+            {view.mutation && <MutationAura mutation={view.mutation} px={px}/>}
+            <div ref={tray} className={`tray tense-${view.tension}${dark ? ' tremble' : ''}${nudgeable ? ' is-nudgeable' : ''}${view.mutation ? ' has-mutation' : ''}`} role="img" aria-label={view.phase === 'idle'
             ? 'No number rolled yet'
             : done
                 ? `Number ${view.digits.join(' ')}`
@@ -171,7 +177,7 @@ export function Stage({ view, save, busy, canNudge, api, onRoll, onNudge, onAuto
             const flipping = view.nudgeIdx === i;
             const locked = !idle && !flipping && (view.phase !== 'spin' || i < view.locked);
             const ch = idle ? '?' : locked ? String(d) : String((i * 7 + tick * (3 + (i % 3))) % 10);
-            return (<Tile key={i} ch={ch} mat={locked || flipping ? view.mats[i] ?? -1 : -1} animKey={view.id * 1000 + view.ak[i]} anim={view.acls[i]} live={view.live.includes(i)} flipping={flipping} skin={locked || flipping ? view.mutation?.skin : null} power={view.mutation?.luck ?? 0} nudge={!locked && !idle && (tick + i) % 2 === 0} onNudge={nudgeable && !flipping ? () => onNudge(i) : undefined} label={`Nudge digit ${i + 1} of ${n}`}/>);
+            return (<Tile key={i} ch={ch} mat={locked || flipping ? view.mats[i] ?? -1 : -1} animKey={view.id * 1000 + view.ak[i]} anim={view.acls[i]} live={view.live.includes(i)} flipping={flipping} mutation={locked || flipping ? view.mutation : null} seed={i} nudge={!locked && !idle && (tick + i) % 2 === 0} onNudge={nudgeable && !flipping ? () => onNudge(i) : undefined} label={`Nudge digit ${i + 1} of ${n}`}/>);
         })}
             </div>
             {nudgeable && (<p className="nudge-hint" key={`hint-${view.id}-${save.tickets}`}>
@@ -287,7 +293,7 @@ function Banner({ view }) {
       </div>
 
       <div className="reward-line">
-        {done && view.mutation && (<span key={`mut-${view.id}`} className={`mutation-badge wx-${view.mutation.weatherId} mut-${view.mutation.skin}`} title={view.mutation.desc} aria-label={`Sky mutation ${view.mutation.name}, times ${view.mutation.luck} luck`}>
+        {done && view.mutation && (<span key={`mut-${view.id}`} className={`mutation-badge wx-${view.mutation.weatherId} has-mutation`} title={view.mutation.desc} aria-label={`Sky mutation ${view.mutation.name}, times ${view.mutation.luck} luck`}>
             <PixelIcon name={view.mutation.icon} size={2}/>
             {view.mutation.name}
             <b>×{view.mutation.luck} LUCK</b>
@@ -305,4 +311,39 @@ function Banner({ view }) {
             </span>))}
       </div>
     </div>);
+}
+
+/** A pixel particle frame drawn around the tray, one texel per canvas pixel. */
+function MutationAura({ mutation, px }) {
+    const ref = useRef(null);
+    useEffect(() => {
+        const canvas = ref.current;
+        if (!canvas)
+            return;
+        const measure = () => {
+            const r = canvas.getBoundingClientRect();
+            const w = Math.max(8, Math.round(r.width / px));
+            const h = Math.max(8, Math.round(r.height / px));
+            if (w !== canvas.width || h !== canvas.height) {
+                canvas.width = w;
+                canvas.height = h;
+            }
+        };
+        measure();
+        let ro = null;
+        if (typeof ResizeObserver !== 'undefined') {
+            ro = new ResizeObserver(measure);
+            ro.observe(canvas);
+        }
+        else {
+            window.addEventListener('resize', measure);
+        }
+        const stop = mountAuraFx(canvas, mutation);
+        return () => {
+            ro?.disconnect();
+            window.removeEventListener('resize', measure);
+            stop();
+        };
+    }, [mutation, px]);
+    return <canvas ref={ref} className="mutation-aura-canvas" aria-hidden="true"/>;
 }
