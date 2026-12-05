@@ -61,7 +61,7 @@ describe('weather UI', () => {
     expect(screen.getByText(/% MUTATION CHANCE\./)).not.toBeNull();
   });
 
-  it('lets an admin lock Supernova and arm Big Bang for the next roll', () => {
+  it('lets an admin lock Meteor Shower and arm Extinction for the next roll', () => {
     const onForceMutation = vi.fn();
     render(
       <Panel
@@ -90,11 +90,11 @@ describe('weather UI', () => {
         onForceMutation={onForceMutation}
       />,
     );
-    fireEvent.change(screen.getByLabelText('Admin weather'), { target: { value: 'supernova' } });
-    fireEvent.change(screen.getByLabelText('Admin next roll mutation'), { target: { value: 'bigbang' } });
+    fireEvent.change(screen.getByLabelText('Admin weather'), { target: { value: 'meteor' } });
+    fireEvent.change(screen.getByLabelText('Admin next roll mutation'), { target: { value: 'extinction' } });
     fireEvent.click(screen.getByRole('button', { name: 'ARM NEXT ROLL' }));
-    expect(onForceMutation).toHaveBeenCalledWith('supernova', 'bigbang');
-    expect(screen.getByText('BIG BANG', { exact: true })).not.toBeNull();
-    expect(screen.getByText('×20 LUCK', { exact: true })).not.toBeNull();
+    expect(onForceMutation).toHaveBeenCalledWith('meteor', 'extinction');
+    expect(screen.getByText('EXTINCTION', { exact: true })).not.toBeNull();
+    expect(screen.getByText('×12 LUCK', { exact: true })).not.toBeNull();
   });
 });

@@ -545,6 +545,10 @@ export class WeatherFx {
         const ox = w * 0.86;
         const oy = -h * 0.08;
         const reach = Math.max(w, h);
+        const sunR = Math.max(10, Math.min(w, h) * 0.24);
+        this.pixelDisc(ox, oy, sunR * 1.3, '#ff9a55', A * 0.12);
+        this.pixelDisc(ox, oy, sunR, '#ffd04a', A * 0.32);
+        this.pixelDisc(ox, oy, sunR * 0.72, '#fff4b0', A * 0.46);
         ctx.fillStyle = '#ffd98a';
         for (let i = 0; i < 9; i++) {
             const a = Math.PI * 0.34 + (i / 8) * Math.PI * 0.74;
@@ -575,8 +579,15 @@ export class WeatherFx {
     }
 
     paintRain(dt, hard = false) {
-        const { ctx, w, h } = this;
+        const { ctx, w, h, t } = this;
         const A = this.fade;
+        // A low band of cloud texture above the rain.
+        for (let x = 0; x < w; x += 8) {
+            const hgt = 3 + (hash2(x, 41) % 5);
+            ctx.globalAlpha = A * (hard ? 0.1 : 0.055);
+            ctx.fillStyle = hard ? '#1a0f2e' : '#24406a';
+            ctx.fillRect(x, 0, 9, hgt);
+        }
         const color = hard ? '#d2c4ff' : '#9fd4ff';
         ctx.fillStyle = color;
         for (const d of this.drops) {
@@ -603,17 +614,35 @@ export class WeatherFx {
             ctx.globalAlpha = A * (1 - e) * 0.8;
             ctx.fillRect((s.x - e * 3) | 0, s.y | 0, 1 + Math.round(e * 5), 1);
         }
+        // Shallow puddle light along the bottom edge.
+        ctx.globalAlpha = A * 0.1;
+        ctx.fillStyle = hard ? '#b98cff' : '#58a0f7';
+        for (let x = 0; x < w; x += 4) {
+            const wob = Math.round(Math.sin(x * 0.07 + t * 0.8) * 1);
+            ctx.fillRect(x, h - 2 + wob, 3, 1);
+        }
         ctx.globalAlpha = 1;
     }
 
     paintStorm(dt) {
         const { ctx, w, h, reduced } = this;
         const A = this.fade;
-        // Low cloud shadow across the top.
-        for (let y = 0; y < h * 0.3; y += 6) {
-            ctx.globalAlpha = A * 0.07 * (1 - y / (h * 0.3));
-            ctx.fillStyle = '#140b26';
-            ctx.fillRect(0, y, w, 6);
+        // Billowing pixel clouds stacked across the top.
+        for (let i = 0; i < 14; i++) {
+            const cx = (i / 13) * w + (hash2(i, 7) % 12) - 6;
+            const cy = 4 + (hash2(i, 9) % Math.max(6, h * 0.16));
+            const r = 5 + (hash2(i, 11) % 8);
+            for (let y = -r; y <= r; y += 2) {
+                const half = Math.sqrt(Math.max(0, r * r - y * y));
+                ctx.globalAlpha = A * (0.06 + 0.035 * (1 - Math.abs(y) / r));
+                ctx.fillStyle = i % 3 ? '#140b26' : '#241638';
+                ctx.fillRect((cx - half) | 0, (cy + y) | 0, Math.max(2, (half * 2) | 0), 2);
+            }
+        }
+        for (let y = 0; y < h * 0.16; y += 4) {
+            ctx.globalAlpha = A * 0.05 * (1 - y / (h * 0.16));
+            ctx.fillStyle = '#10081c';
+            ctx.fillRect(0, y, w, 4);
         }
         this.paintRain(dt, true);
         if (!reduced) {
@@ -653,7 +682,23 @@ export class WeatherFx {
                 px += rand(-1, 1) * Math.max(1, w * 0.035);
             pts.push([px, -2 + (y1 + 2) * u]);
         }
-        return { pts, life: 0.2, max: 0.2 };
+        const branches = [];
+        for (let i = 2; i < pts.length - 1; i++) {
+            if (Math.random() > 0.38)
+                continue;
+            const [bx, by] = pts[i];
+            const dir = Math.random() < 0.5 ? -1 : 1;
+            const branch = [[bx, by]];
+            let x2 = bx;
+            let y2 = by;
+            for (let k = 0; k < 4; k++) {
+                x2 += dir * rand(1, 3);
+                y2 += rand(1, 3);
+                branch.push([x2, y2]);
+            }
+            branches.push(branch);
+        }
+        return { pts, branches, life: 0.2, max: 0.2 };
     }
 
     paintBolt(bolt) {
@@ -673,6 +718,19 @@ export class WeatherFx {
                     const x = ax + ((bx - ax) * k) / steps;
                     const y = ay + ((by - ay) * k) / steps;
                     ctx.fillRect((x - thick / 2) | 0, (y - thick / 2) | 0, thick, thick);
+                }
+            }
+        }
+        if (bolt.branches) {
+            ctx.globalAlpha = this.fade * 0.55;
+            ctx.fillStyle = this.accent;
+            for (const branch of bolt.branches) {
+                for (let i = 0; i + 1 < branch.length; i++) {
+                    const [ax, ay] = branch[i];
+                    const [bx, by] = branch[i + 1];
+                    const steps = Math.max(1, Math.ceil(Math.hypot(bx - ax, by - ay)));
+                    for (let k = 0; k <= steps; k++)
+                        ctx.fillRect((ax + ((bx - ax) * k) / steps) | 0, (ay + ((by - ay) * k) / steps) | 0, 1, 1);
                 }
             }
         }
@@ -704,6 +762,16 @@ export class WeatherFx {
                 ctx.fillRect(x, y - 1, 1, 1);
                 ctx.fillRect(x, y + 1, 1, 1);
             }
+        }
+        // Snow piling along the bottom of the glass.
+        for (let x = 0; x < w; x += 2) {
+            const depth = 1 + (hash2(x, 77) % 4);
+            ctx.globalAlpha = A * 0.2;
+            ctx.fillStyle = '#e8faff';
+            ctx.fillRect(x, h - depth, 2, depth);
+            ctx.globalAlpha = A * 0.4;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(x, h - depth, 2, 1);
         }
         ctx.globalAlpha = 1;
     }
@@ -748,6 +816,18 @@ export class WeatherFx {
                 ctx.globalAlpha = A * r.a * (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(x * 0.02 + t * 0.8 + r.p)));
                 ctx.fillStyle = cols[(Math.floor(x * 0.03 + t * 0.4 + r.p * 3) % cols.length + cols.length) % cols.length];
                 ctx.fillRect(x, y | 0, 2, r.h);
+            }
+        }
+        // Hanging light curtains below the ribbons.
+        const curtainCols = ['#8eeae8', '#58cf7f', '#ff9ae0', '#b98cff'];
+        for (let x = 0; x < w; x += 2) {
+            const base = h * 0.18 + Math.sin(x * 0.02 + t * 0.5) * h * 0.05 + Math.sin(x * 0.05 - t * 0.3) * 6;
+            const len = 8 + Math.sin(x * 0.07 + t * 0.8) * 5 + (hash2(x, 7) % 6);
+            for (let y = 0; y < len; y += 2) {
+                ctx.globalAlpha = A * (0.055 + 0.12 * (1 - y / len));
+                const ci = (Math.floor(x * 0.02 + y * 0.05 + t * 0.3) % curtainCols.length + curtainCols.length) % curtainCols.length;
+                ctx.fillStyle = curtainCols[ci];
+                ctx.fillRect(x, (base + y) | 0, 2, 2);
             }
         }
         this.shootTimer -= dt;
@@ -812,6 +892,16 @@ export class WeatherFx {
                 ctx.globalAlpha = A * 0.08;
                 ctx.fillRect(x, y | 0, 6, 1);
             }
+        }
+        // Dark dune ridge with a lit crest.
+        for (let x = 0; x < w; x++) {
+            const y = h - 3 - Math.round(Math.sin(x * 0.03 + 1.2) * 4 + Math.sin(x * 0.012) * 3);
+            ctx.globalAlpha = A * 0.18;
+            ctx.fillStyle = '#3a1c08';
+            ctx.fillRect(x, y, 1, h - y);
+            ctx.globalAlpha = A * 0.42;
+            ctx.fillStyle = '#c7791f';
+            ctx.fillRect(x, y, 1, 1);
         }
         ctx.globalAlpha = 1;
     }
@@ -901,6 +991,7 @@ export class WeatherFx {
                 len: big ? rand(9, 16) : rand(4, 10),
                 life: rand(0.6, 1.5),
                 max: 1.5,
+                exploded: false,
             });
             this.meteorTimer = big ? rand(0.9, 2.1) : rand(0.22, 0.8);
         }
@@ -923,11 +1014,31 @@ export class WeatherFx {
                 const s = k < 2 ? (m.big ? 3 : 2) : 1;
                 ctx.fillRect(px | 0, py | 0, s, s);
             }
-            if (m.big && m.y > h * 0.55) {
-                ctx.globalAlpha = A * 0.1 * e;
-                ctx.fillStyle = '#ffd04a';
-                ctx.fillRect(0, 0, w, h);
+            if (m.big && !m.exploded && m.y > h * 0.55) {
+                m.exploded = true;
+                this.shocks.push({ x: m.x, y: m.y, r: 2, life: 1.1, max: 1.1, c: '#ff7a3d' });
+                this.flash = Math.min(1, this.flash + 0.55);
             }
+        }
+        for (let i = this.shocks.length - 1; i >= 0; i--) {
+            const s = this.shocks[i];
+            s.life -= dt;
+            s.r += dt * Math.max(w, h) * 0.45;
+            if (s.life <= 0) {
+                this.shocks.splice(i, 1);
+                continue;
+            }
+            const e = s.life / s.max;
+            ctx.globalAlpha = A * e * 0.8;
+            ctx.fillStyle = e > 0.6 ? '#ffffff' : s.c;
+            for (let a = 0; a < TAU; a += 0.12)
+                ctx.fillRect((s.x + Math.cos(a) * s.r) | 0, (s.y + Math.sin(a) * s.r) | 0, 2, 2);
+        }
+        if (this.flash > 0) {
+            ctx.globalAlpha = A * this.flash * 0.14;
+            ctx.fillStyle = '#ffd04a';
+            ctx.fillRect(0, 0, w, h);
+            this.flash = Math.max(0, this.flash - dt * 2.4);
         }
         ctx.globalAlpha = 1;
     }

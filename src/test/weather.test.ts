@@ -19,11 +19,10 @@ describe('weather', () => {
     expect(WEATHER_WINDOW_MS).toBe(5 * 60 * 1000);
   });
 
-  it('has fifteen skies, each with two or three luck mutations and a skin', () => {
-    expect(WEATHERS).toHaveLength(15);
+  it('has eight skies, each with three luck mutations', () => {
+    expect(WEATHERS).toHaveLength(8);
     for (const weather of WEATHERS) {
-      expect(weather.mutations.length).toBeGreaterThanOrEqual(2);
-      expect(weather.mutations.length).toBeLessThanOrEqual(3);
+      expect(weather.mutations).toHaveLength(3);
       for (const mutation of weather.mutations) {
         expect(mutation.luck).toBeGreaterThan(1);
         expect(mutation.weight).toBeGreaterThan(0);
@@ -31,7 +30,6 @@ describe('weather', () => {
       expect(weather.mutationChance).toBeGreaterThan(0);
       expect(weather.mutationChance).toBeLessThan(1);
       expect(weather.weight).toBeGreaterThan(0);
-      expect(weather.skin.length).toBeGreaterThan(0);
     }
   });
 
@@ -90,22 +88,22 @@ describe('weather', () => {
   });
 
   it('locks every weather reader to the admin-selected sky until cleared', () => {
-    setWeatherOverride('supernova');
-    expect(weatherState(1_765_000_000_000).weather!.id).toBe('supernova');
+    setWeatherOverride('meteor');
+    expect(weatherState(1_765_000_000_000).weather!.id).toBe('meteor');
     expect(weatherState(1_765_000_000_000).overridden).toBe(true);
-    expect(currentWeather(1_765_000_000_000)!.id).toBe('supernova');
+    expect(currentWeather(1_765_000_000_000)!.id).toBe('meteor');
     setWeatherOverride(null);
     expect(weatherState(1_765_000_000_000).overridden).toBe(false);
     expect(currentWeather(1_765_000_000_000)!.id).toBe(weatherForSlot(weatherState(1_765_000_000_000).slot)!.id);
   });
 
   it('resolves the exact admin-selected mutation with its full luck multiplier', () => {
-    const weather = WEATHERS.find((w) => w.id === 'supernova')!;
-    const mutation = mutationById(weather, 'bigbang');
-    expect(mutation?.name).toBe('BIG BANG');
-    expect(mutation?.luck).toBe(20);
-    expect(mutation?.weatherId).toBe('supernova');
-    expect(mutationById(weather, 'redeclipse')).toBeNull();
+    const weather = WEATHERS.find((w) => w.id === 'meteor')!;
+    const mutation = mutationById(weather, 'extinction');
+    expect(mutation?.name).toBe('EXTINCTION');
+    expect(mutation?.luck).toBe(12);
+    expect(mutation?.weatherId).toBe('meteor');
+    expect(mutationById(weather, 'polar')).toBeNull();
   });
 
   it('gives every mutation its own pixel effect and palette', () => {
@@ -126,8 +124,8 @@ describe('weather', () => {
         count++;
       }
     }
-    expect(count).toBe(44);
-    expect(skins.size).toBe(44);
+    expect(count).toBe(24);
+    expect(skins.size).toBe(24);
   });
 
   it('formats countdowns as m:ss', () => {

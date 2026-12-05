@@ -1,0 +1,138 @@
+/**
+ * The eight skies and their mutations.
+ *
+ * Weights run opposite to power: calm skies are common and lend small
+ * multipliers, while the rare skies almost never appear and can multiply luck
+ * twelve times over. Each mutation has a dedicated pixel effect in
+ * mutationStyle.js / mutationFx.js.
+ */
+export const WEATHERS = [
+    {
+        id: 'clear',
+        kind: 'clear',
+        name: 'CLEAR SKIES',
+        icon: 'wxClear',
+        accent: '#ffd04a',
+        accent2: '#ff9a55',
+        weight: 24,
+        mutationChance: 0.26,
+        desc: 'A wide golden sky. Light spills across the cabinet and every roll feels warm.',
+        mutations: [
+            { id: 'tailwind', name: 'TAILWIND', luck: 1.4, weight: 60, desc: 'A steady push at your back. The dice lean toward better numbers.' },
+            { id: 'sunbeam', name: 'SUNBEAM', luck: 2.0, weight: 30, desc: 'One perfect ray catches the tray and holds the odds in place.' },
+            { id: 'goldenhour', name: 'GOLDEN HOUR', luck: 3.0, weight: 10, desc: 'The whole street turns to honey. Every number lands warm and rare.' },
+        ],
+    },
+    {
+        id: 'rain',
+        kind: 'rain',
+        name: 'RAIN',
+        icon: 'wxRain',
+        accent: '#58a0f7',
+        accent2: '#8eeae8',
+        weight: 18,
+        mutationChance: 0.28,
+        desc: 'Rain drums on the roof and runs down the glass. The arcade lights double in the puddles.',
+        mutations: [
+            { id: 'drizzle', name: 'DRIZZLE', luck: 1.5, weight: 60, desc: 'A fine silver rain settles the numbers into place.' },
+            { id: 'downpour', name: 'DOWNPOUR', luck: 2.2, weight: 30, desc: 'The sky opens. The dice ride the flood to better digits.' },
+            { id: 'monsoon', name: 'MONSOON', luck: 3.2, weight: 10, desc: 'A wall of water crosses the street. Every digit comes down lucky.' },
+        ],
+    },
+    {
+        id: 'snow',
+        kind: 'snow',
+        name: 'SNOWFALL',
+        icon: 'wxSnow',
+        accent: '#8eeae8',
+        accent2: '#ffffff',
+        weight: 14,
+        mutationChance: 0.29,
+        desc: 'Silent snow stacks on the sill. The cabinet glows alone in a white street.',
+        mutations: [
+            { id: 'flurry', name: 'FLURRY', luck: 1.6, weight: 60, desc: 'A soft swirl nudges the dice somewhere better.' },
+            { id: 'frostbite', name: 'FROSTBITE', luck: 2.4, weight: 30, desc: 'The cold freezes a bad roll solid before it can land.' },
+            { id: 'blizzard', name: 'BLIZZARD', luck: 3.4, weight: 10, desc: 'A white wall swallows the street. Only the lucky numbers stay visible.' },
+        ],
+    },
+    {
+        id: 'fog',
+        kind: 'fog',
+        name: 'FOG',
+        icon: 'wxFog',
+        accent: '#a3a7bb',
+        accent2: '#d0d3df',
+        weight: 12,
+        mutationChance: 0.28,
+        desc: 'The street dissolves into grey. Shapes move at the edge of the cabinet light.',
+        mutations: [
+            { id: 'haze', name: 'HAZE', luck: 1.6, weight: 60, desc: 'The blur hides the dull numbers from you.' },
+            { id: 'phantom', name: 'PHANTOM', luck: 2.5, weight: 30, desc: 'Something moves in the mist and leaves luck behind.' },
+            { id: 'whiteout', name: 'WHITEOUT', luck: 3.6, weight: 10, desc: 'The world goes blank. The dice know the way.' },
+        ],
+    },
+    {
+        id: 'storm',
+        kind: 'storm',
+        name: 'THUNDERSTORM',
+        icon: 'wxStorm',
+        accent: '#b98cff',
+        accent2: '#ffffff',
+        weight: 9,
+        mutationChance: 0.31,
+        desc: 'Clouds stack into a black wall. Lightning turns the room white between thunderclaps.',
+        mutations: [
+            { id: 'static', name: 'STATIC', luck: 1.8, weight: 60, desc: 'The charge lifts every hair and every digit.' },
+            { id: 'thunderclap', name: 'THUNDERCLAP', luck: 2.8, weight: 30, desc: 'One crack of thunder and the dice jump.' },
+            { id: 'supercell', name: 'SUPERCELL', luck: 4.2, weight: 10, desc: 'A storm with a mind of its own. It wants you to win.' },
+        ],
+    },
+    {
+        id: 'sand',
+        kind: 'sand',
+        name: 'SANDSTORM',
+        icon: 'wxSand',
+        accent: '#ff9a55',
+        accent2: '#ffd04a',
+        weight: 7,
+        mutationChance: 0.3,
+        desc: 'Dust crosses the window in long gold ribbons. The air shimmers and the dice rattle.',
+        mutations: [
+            { id: 'dustdevil', name: 'DUST DEVIL', luck: 2.0, weight: 60, desc: 'A spinning column carries the dice somewhere strange.' },
+            { id: 'mirage', name: 'MIRAGE', luck: 3.0, weight: 30, desc: 'For a second the tray shows a number that is not there yet.' },
+            { id: 'haboob', name: 'HABOOB', luck: 4.8, weight: 10, desc: 'The whole horizon arrives at once. So does your luck.' },
+        ],
+    },
+    {
+        id: 'aurora',
+        kind: 'aurora',
+        name: 'AURORA',
+        icon: 'wxAurora',
+        accent: '#ff9ae0',
+        accent2: '#8eeae8',
+        weight: 3.5,
+        mutationChance: 0.32,
+        desc: 'Green and pink curtains unroll over a frozen sky. The cabinet hums along with them.',
+        mutations: [
+            { id: 'starfall', name: 'STARFALL', luck: 2.6, weight: 60, desc: 'A shooting star crosses the tray at the right moment.' },
+            { id: 'polar', name: 'POLAR LIGHT', luck: 4.5, weight: 30, desc: 'The ribbons bend the odds into a brighter shape.' },
+            { id: 'voidwave', name: 'VOIDWAVE', luck: 7.0, weight: 10, desc: 'A wave of night rolls through and rewrites the roll.' },
+        ],
+    },
+    {
+        id: 'meteor',
+        kind: 'meteor',
+        name: 'METEOR SHOWER',
+        icon: 'wxMeteor',
+        accent: '#ff7a3d',
+        accent2: '#ffd04a',
+        weight: 1.2,
+        mutationChance: 0.34,
+        desc: 'The sky tears open. Burning stones cross the dark and the arcade holds its breath.',
+        mutations: [
+            { id: 'shootingstar', name: 'SHOOTING STAR', luck: 3.2, weight: 60, desc: 'A falling light cuts across the roll at exactly the right angle.' },
+            { id: 'impact', name: 'IMPACT', luck: 6.0, weight: 30, desc: 'A stone hits the tray and the numbers scatter into place.' },
+            { id: 'extinction', name: 'EXTINCTION', luck: 12.0, weight: 10, desc: 'The sky ends. The ledgers survive. Your luck does too.' },
+        ],
+    },
+];
