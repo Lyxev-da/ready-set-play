@@ -14,7 +14,7 @@ export function CardArt({ id }) {
         ctx.imageSmoothingEnabled = false;
         paintCardArt(ctx, canvas.width, canvas.height, id);
     }, [id]);
-    return <canvas ref={ref} width={28} height={36} className="card-art-canvas" aria-hidden="true"/>;
+    return <canvas ref={ref} width={32} height={40} className="card-art-canvas" aria-hidden="true"/>;
 }
 
 /** Ornate pixel back used while a pack card is still face down. */
@@ -30,5 +30,5 @@ export function CardBack() {
         ctx.imageSmoothingEnabled = false;
         paintCardBack(ctx, canvas.width, canvas.height);
     }, []);
-    return <canvas ref={ref} width={28} height={36} className="card-art-canvas" aria-hidden="true"/>;
+    return <canvas ref={ref} width={32} height={40} className="card-art-canvas" aria-hidden="true"/>;
 }

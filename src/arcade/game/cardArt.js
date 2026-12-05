@@ -1,6 +1,7 @@
 /**
- * Hand-plotted 28×36 pixel art for every merchant card and the card back.
- * Drawn with integer rectangles only, then scaled up by CSS with crisp pixels.
+ * 32×40 hand-plotted pixel art for the sixteen cards, plus the card back.
+ * Style rules: one bold silhouette, a dark 1px outline, three or four flat
+ * colours, no dither noise. Everything is integer-aligned.
  */
 
 const INK = '#090711';
@@ -63,12 +64,31 @@ const disc = (ctx, cx, cy, r, color) => {
     }
 };
 
-const digit = (ctx, n, x, y, scale, color) => {
+/* ---------- bold-shape helpers ---------- */
+
+const outlineRect = (ctx, x, y, w, h, fill) => {
+    rect(ctx, x, y, w, h, INK);
+    rect(ctx, x + 1, y + 1, w - 2, h - 2, fill);
+};
+
+const outlineDisc = (ctx, cx, cy, r, fill) => {
+    disc(ctx, cx, cy, r, INK);
+    disc(ctx, cx, cy, r - 1, fill);
+};
+
+const blockDigit = (ctx, n, x, y, scale, fill) => {
     const map = DIGITS[n];
     for (let row = 0; row < map.length; row++) {
         for (let col = 0; col < map[row].length; col++) {
+            if (map[row][col] !== '1')
+                continue;
+            rect(ctx, x + col * scale - 1, y + row * scale - 1, scale + 2, scale + 2, INK);
+        }
+    }
+    for (let row = 0; row < map.length; row++) {
+        for (let col = 0; col < map[row].length; col++) {
             if (map[row][col] === '1')
-                px(ctx, x + col * scale, y + row * scale, color, scale, scale);
+                rect(ctx, x + col * scale, y + row * scale, scale, scale, fill);
         }
     }
 };
@@ -81,293 +101,274 @@ const star = (ctx, x, y, color, size = 1) => {
     px(ctx, x, y + size, color, size, size);
 };
 
-const base = (ctx, w, h, bg, edge, dither) => {
+const starOutlined = (ctx, x, y, color, size = 2) => {
+    px(ctx, x, y, INK, size + 2, size + 2);
+    star(ctx, x, y, color, size);
+};
+
+const base = (ctx, w, h, bg, edge) => {
     rect(ctx, 0, 0, w, h, bg);
-    if (dither) {
-        for (let y = 2; y < h - 2; y += 2) {
-            for (let x = (y >> 1) % 2 ? 2 : 3; x < w - 2; x += 3)
-                px(ctx, x, y, dither);
-        }
+    rect(ctx, 0, 0, w, 2, edge);
+    rect(ctx, 0, h - 2, w, 2, edge);
+    rect(ctx, 0, 0, 2, h, edge);
+    rect(ctx, w - 2, 0, 2, h, edge);
+    rect(ctx, 2, 2, w - 4, h - 4, INK);
+    rect(ctx, 3, 3, w - 6, h - 6, bg);
+};
+
+const arrowUp = (ctx, x, y, color) => {
+    rect(ctx, x - 1, y - 9, 4, 12, INK);
+    rect(ctx, x, y - 8, 2, 10, color);
+    for (let i = 0; i < 5; i++) {
+        px(ctx, x - 1 - i, y - 9 + i, INK, 2, 2);
+        px(ctx, x + 2 + i, y - 9 + i, INK, 2, 2);
     }
-    rect(ctx, 0, 0, w, 1, edge);
-    rect(ctx, 0, h - 1, w, 1, edge);
-    rect(ctx, 0, 0, 1, h, edge);
-    rect(ctx, w - 1, 0, 1, h, edge);
-    px(ctx, 0, 0, WHITE);
-    px(ctx, w - 1, 0, WHITE);
-    px(ctx, 0, h - 1, WHITE);
-    px(ctx, w - 1, h - 1, WHITE);
-};
-
-const die = (ctx, x, y, size, pips, body, ink) => {
-    rect(ctx, x, y, size, size, ink);
-    rect(ctx, x + 1, y + 1, size - 2, size - 2, body);
-    const mid = x + Math.floor(size / 2);
-    const low = x + 3;
-    const high = x + size - 4;
-    const top = y + 3;
-    const bottom = y + size - 4;
-    const dots = {
-        1: [[mid, mid + 0]],
-        2: [[low, top], [high, bottom]],
-        3: [[low, top], [mid, mid], [high, bottom]],
-        4: [[low, top], [high, top], [low, bottom], [high, bottom]],
-        5: [[low, top], [high, top], [mid, mid], [low, bottom], [high, bottom]],
-        6: [[low, top], [high, top], [low, mid], [high, mid], [low, bottom], [high, bottom]],
-    };
-    for (const [dx, dy] of dots[pips] ?? dots[1])
-        px(ctx, dx, dy, ink, 2, 2);
-};
-
-const coin = (ctx, x, y, color, edge) => {
-    disc(ctx, x, y, 4, edge);
-    disc(ctx, x, y, 3, color);
-    px(ctx, x - 1, y - 1, '#fff4b0', 2, 1);
-    px(ctx, x, y, edge, 1, 2);
+    for (let i = 0; i < 4; i++) {
+        px(ctx, x - i, y - 8 + i, color, 2, 2);
+        px(ctx, x + 1 + i, y - 8 + i, color, 2, 2);
+    }
 };
 
 /* ---------- the sixteen card illustrations ---------- */
 
 const ART = {
     lucky_seven(ctx, w, h) {
-        base(ctx, w, h, '#17120a', '#8a4a0c', '#241a0c');
-        digit(ctx, 7, 8, 7, 4, '#c7791f');
-        digit(ctx, 7, 8, 6, 4, '#ffd04a');
-        digit(ctx, 7, 8, 6, 2, '#fff4b0');
-        star(ctx, 4, 8, '#fff4b0');
-        star(ctx, 23, 27, '#ffd04a');
-        disc(ctx, 21, 8, 3, '#58cf7f');
-        disc(ctx, 21, 8, 2, '#a4f5a8');
-        px(ctx, 4, 27, '#58cf7f', 3, 1);
-        px(ctx, 3, 28, '#a4f5a8', 2, 1);
+        base(ctx, w, h, '#17120a', '#8a4a0c');
+        blockDigit(ctx, 7, 11, 8, 4, '#ffd04a');
+        px(ctx, 13, 10, '#fff4b0', 2, 2);
+        starOutlined(ctx, 7, 9, '#fff4b0', 2);
+        outlineDisc(ctx, 25, 27, 4, '#ffd04a');
+        px(ctx, 24, 26, '#8a4a0c', 3, 3);
+        px(ctx, 9, 31, '#58cf7f', 3, 2);
+        px(ctx, 8, 33, '#2fa866', 5, 2);
     },
     odd_ball(ctx, w, h) {
-        base(ctx, w, h, '#101820', '#2450b0', '#152430');
-        die(ctx, 4, 7, 17, 1, '#f4ecd8', '#1a1026');
-        die(ctx, 15, 18, 10, 3, '#a8dcff', '#1a1026');
-        star(ctx, 23, 7, '#ffffff');
-        star(ctx, 5, 27, '#8eeae8');
+        base(ctx, w, h, '#101820', '#2450b0');
+        outlineRect(ctx, 6, 8, 20, 24, '#f4ecd8');
+        for (const [x, y] of [[10, 13], [22, 13], [16, 19], [10, 25], [22, 25]])
+            rect(ctx, x, y, 3, 3, INK);
+        starOutlined(ctx, 6, 7, '#8eeae8', 2);
     },
     mirror_mirror(ctx, w, h) {
-        base(ctx, w, h, '#0d1522', '#49bcd1', '#142435');
-        // two mirrored gates
-        for (let i = 0; i < 8; i++) {
-            line(ctx, 7 - i, 28, 7 - i, 10 + i, '#58a0f7');
-            line(ctx, 20 + i, 28, 20 + i, 10 + i, '#ff9ae0');
+        base(ctx, w, h, '#0d1522', '#49bcd1');
+        for (let y = 7; y <= 33; y++) {
+            const t = 1 - Math.abs(y - 20) / 13;
+            const half = Math.round(t * 11);
+            line(ctx, 16 - half, y, 16 + half, y, INK);
+            if (half > 1) {
+                line(ctx, 16 - half + 1, y, 15, y, '#58a0f7');
+                line(ctx, 16, y, 16 + half - 1, y, '#ff9ae0');
+            }
         }
-        rect(ctx, 13, 6, 2, 26, '#ffffff');
-        disc(ctx, 14, 18, 4, '#ffd04a');
-        disc(ctx, 14, 18, 2, '#fff4b0');
-        px(ctx, 2, 8, '#8eeae8');
-        px(ctx, 25, 30, '#ff9ae0');
+        rect(ctx, 15, 9, 2, 22, WHITE);
+        outlineDisc(ctx, 16, 20, 4, '#ffd04a');
+        px(ctx, 15, 19, '#fff4b0', 2, 2);
+        starOutlined(ctx, 5, 8, '#8eeae8', 2);
+        starOutlined(ctx, 27, 32, '#ff9ae0', 2);
     },
     even_keel(ctx, w, h) {
-        base(ctx, w, h, '#11170f', '#58cf7f', '#172418');
-        rect(ctx, 13, 5, 2, 24, '#c9c0ae');
-        rect(ctx, 5, 10, 18, 2, '#c9c0ae');
-        line(ctx, 5, 12, 3, 20, '#a3a7bb');
-        line(ctx, 22, 12, 24, 20, '#a3a7bb');
-        rect(ctx, 1, 20, 9, 2, '#58cf7f');
-        rect(ctx, 18, 20, 9, 2, '#58cf7f');
-        digit(ctx, 2, 2, 23, 1, '#a4f5a8');
-        digit(ctx, 8, 18, 23, 1, '#a4f5a8');
-        rect(ctx, 11, 29, 6, 2, '#c9c0ae');
-        star(ctx, 23, 6, '#ffffff');
+        base(ctx, w, h, '#11170f', '#58cf7f');
+        outlineRect(ctx, 15, 6, 2, 26, '#c9c0ae');
+        outlineRect(ctx, 4, 11, 24, 2, '#c9c0ae');
+        line(ctx, 5, 13, 3, 23, '#a3a7bb');
+        line(ctx, 27, 13, 29, 23, '#a3a7bb');
+        outlineRect(ctx, 1, 24, 11, 4, '#58cf7f');
+        outlineRect(ctx, 20, 24, 11, 4, '#58cf7f');
+        blockDigit(ctx, 2, 4, 25, 1, INK);
+        blockDigit(ctx, 8, 23, 25, 1, INK);
+        outlineRect(ctx, 12, 32, 8, 3, '#c9c0ae');
+        starOutlined(ctx, 26, 7, '#a4f5a8', 2);
     },
     second_chance(ctx, w, h) {
-        base(ctx, w, h, '#171021', '#8a45d8', '#241733');
-        rect(ctx, 7, 6, 14, 2, '#ffd04a');
-        rect(ctx, 7, 28, 14, 2, '#ffd04a');
-        for (let i = 0; i < 10; i++) {
-            line(ctx, 8 + i, 8 + i, 19 - i, 8 + i, '#e2bcff');
-            line(ctx, 8 + i, 28 - i, 19 - i, 28 - i, '#e2bcff');
+        base(ctx, w, h, '#171021', '#8a45d8');
+        outlineRect(ctx, 7, 6, 18, 3, '#ffd04a');
+        outlineRect(ctx, 7, 31, 18, 3, '#ffd04a');
+        for (let i = 0; i < 11; i++) {
+            line(ctx, 8 + i, 9 + i, 23 - i, 9 + i, INK);
+            line(ctx, 8 + i, 31 - i, 23 - i, 31 - i, INK);
+            if (i > 0) {
+                line(ctx, 9 + i, 9 + i, 22 - i, 9 + i, '#e2bcff');
+                line(ctx, 9 + i, 31 - i, 22 - i, 31 - i, '#e2bcff');
+            }
         }
-        px(ctx, 13, 18, '#fff4b0', 3, 2);
-        px(ctx, 12, 20, '#ffd04a', 5, 2);
-        line(ctx, 23, 12, 26, 18, '#ffd04a');
-        line(ctx, 26, 18, 23, 22, '#ffd04a');
-        px(ctx, 3, 7, '#ffffff');
-        px(ctx, 24, 5, '#c9b6ff');
+        px(ctx, 14, 19, '#ffd04a', 4, 3);
+        px(ctx, 13, 22, '#ffd04a', 6, 2);
+        px(ctx, 15, 16, '#fff4b0', 2, 2);
+        starOutlined(ctx, 5, 8, '#ffffff', 2);
     },
     collector(ctx, w, h) {
-        base(ctx, w, h, '#14100c', '#c7791f', '#22180f');
-        rect(ctx, 3, 11, 22, 2, '#7a4a1f');
-        rect(ctx, 3, 21, 22, 2, '#7a4a1f');
-        for (let i = 0; i < 4; i++) {
-            const x = 4 + i * 5;
-            rect(ctx, x, 6, 4, 5, '#ffd04a');
-            rect(ctx, x + 1, 7, 2, 3, '#8a4a0c');
-            rect(ctx, x, 16, 4, 5, '#58a0f7');
-            rect(ctx, x + 1, 17, 2, 3, '#16307f');
-            rect(ctx, x, 26, 4, 4, '#f5627f');
-            rect(ctx, x + 1, 27, 2, 2, '#a01845');
-        }
-        disc(ctx, 22, 26, 4, '#c9c0ae');
-        disc(ctx, 22, 26, 3, '#14100c');
-        px(ctx, 21, 24, '#ffffff', 2, 1);
-        line(ctx, 24, 29, 26, 33, '#c9c0ae');
+        base(ctx, w, h, '#14100c', '#c7791f');
+        outlineDisc(ctx, 14, 16, 10, '#4b3a20');
+        disc(ctx, 14, 16, 8, '#0b0812');
+        blockDigit(ctx, 7, 12, 12, 2, '#ffd04a');
+        outlineRect(ctx, 21, 23, 4, 10, '#c9c0ae');
+        outlineRect(ctx, 25, 30, 4, 4, '#c9c0ae');
+        starOutlined(ctx, 25, 8, '#fff4b0', 2);
     },
     nudge_drip(ctx, w, h) {
-        base(ctx, w, h, '#0c1620', '#58a0f7', '#122130');
-        die(ctx, 12, 17, 13, 5, '#f4ecd8', '#1a1026');
-        // pushing finger / arrow
-        rect(ctx, 3, 12, 7, 3, '#c9c0ae');
-        rect(ctx, 3, 9, 3, 3, '#c9c0ae');
-        line(ctx, 6, 18, 10, 21, '#8eeae8');
-        line(ctx, 6, 18, 10, 15, '#8eeae8');
-        // droplets
-        for (const [x, y] of [[20, 5], [24, 9], [6, 25], [23, 27]]) {
-            px(ctx, x, y, '#8eeae8', 2, 3);
-            px(ctx, x, y + 3, '#58a0f7');
+        base(ctx, w, h, '#0c1620', '#58a0f7');
+        outlineRect(ctx, 12, 14, 15, 15, '#f4ecd8');
+        for (const [x, y] of [[15, 17], [22, 17], [18, 21], [15, 25], [22, 25]])
+            rect(ctx, x, y, 3, 3, INK);
+        rect(ctx, 2, 19, 8, 3, INK);
+        rect(ctx, 3, 20, 6, 1, '#8eeae8');
+        for (let i = 0; i < 4; i++) {
+            px(ctx, 8 + i, 18 - i * 2, INK, 3, 3);
+            px(ctx, 9 + i, 19 - i * 2, '#8eeae8', 1, 1);
         }
+        px(ctx, 23, 6, INK, 3, 5);
+        px(ctx, 24, 7, '#8eeae8', 1, 3);
+        px(ctx, 6, 29, INK, 2, 3);
+        px(ctx, 6, 29, '#58a0f7', 1, 2);
     },
     double_down(ctx, w, h) {
-        base(ctx, w, h, '#1a1208', '#c7791f', '#26190a');
-        for (let i = 0; i < 3; i++) {
-            coin(ctx, 7, 24 - i * 5, '#ffd04a', '#8a4a0c');
-            coin(ctx, 21, 24 - i * 5, '#ffd04a', '#8a4a0c');
+        base(ctx, w, h, '#1a1208', '#c7791f');
+        outlineDisc(ctx, 16, 26, 7, '#ffd04a');
+        disc(ctx, 16, 26, 4, '#c7791f');
+        px(ctx, 15, 24, '#fff4b0', 2, 3);
+        arrowUp(ctx, 8, 17, '#58cf7f');
+        rect(ctx, 22, 9, 3, 9, INK);
+        rect(ctx, 23, 10, 1, 7, '#f5627f');
+        for (let i = 0; i < 4; i++) {
+            px(ctx, 22 - i, 18 + i, INK, 3, 2);
+            px(ctx, 23 - i, 18 + i, '#f5627f', 1, 1);
         }
-        line(ctx, 14, 12, 14, 25, '#58cf7f');
-        line(ctx, 14, 12, 11, 16, '#58cf7f');
-        line(ctx, 14, 12, 17, 16, '#58cf7f');
-        line(ctx, 14, 17, 14, 7, '#f5627f');
-        line(ctx, 14, 17, 11, 13, '#f5627f');
-        line(ctx, 14, 17, 17, 13, '#f5627f');
-        star(ctx, 4, 6, '#fff4b0');
-        star(ctx, 24, 6, '#fff4b0');
+        starOutlined(ctx, 25, 7, '#fff4b0', 2);
     },
     weather_vane(ctx, w, h) {
-        base(ctx, w, h, '#0d1b2c', '#8eeae8', '#14283d');
-        line(ctx, 5, 12, 23, 12, '#c9c0ae');
-        line(ctx, 23, 12, 18, 9, '#ffd04a');
-        line(ctx, 23, 12, 18, 15, '#ffd04a');
-        line(ctx, 14, 6, 14, 24, '#c9c0ae');
-        line(ctx, 14, 24, 10, 20, '#8eeae8');
-        line(ctx, 14, 24, 18, 20, '#8eeae8');
-        disc(ctx, 14, 12, 3, '#ffd04a');
-        disc(ctx, 14, 12, 2, '#fff4b0');
-        // cloud
-        disc(ctx, 8, 27, 3, '#d0d3df');
-        disc(ctx, 12, 25, 4, '#d0d3df');
-        disc(ctx, 17, 27, 3, '#d0d3df');
-        rect(ctx, 6, 27, 14, 3, '#a3a7bb');
-        px(ctx, 4, 6, '#ffffff');
-        px(ctx, 24, 22, '#ffffff');
+        base(ctx, w, h, '#0d1b2c', '#8eeae8');
+        outlineDisc(ctx, 16, 20, 12, '#14283d');
+        disc(ctx, 16, 20, 10, '#0d1b2c');
+        for (const [x, y] of [[16, 8], [16, 32], [4, 20], [28, 20]]) {
+            px(ctx, x - 1, y - 1, INK, 3, 3);
+            px(ctx, x, y, '#ffd04a', 1, 1);
+        }
+        line(ctx, 8, 28, 24, 12, INK);
+        line(ctx, 8, 28, 24, 12, '#8eeae8');
+        for (let i = 0; i < 4; i++) {
+            px(ctx, 23 - i, 10 + i, INK, 3, 2);
+            px(ctx, 23 - i, 11 + i, '#ffd04a', 2, 1);
+        }
+        outlineDisc(ctx, 16, 20, 3, '#ffd04a');
+        starOutlined(ctx, 6, 7, '#ffffff', 2);
     },
     hot_hand(ctx, w, h) {
-        base(ctx, w, h, '#1a0d08', '#f5627f', '#27130c');
-        // card/hand silhouette
-        rect(ctx, 8, 15, 12, 16, '#5c0f24');
-        rect(ctx, 9, 16, 10, 14, '#f4ecd8');
-        // flame
-        px(ctx, 13, 5, '#ff9a55', 4, 3);
-        px(ctx, 11, 8, '#c74e1f', 7, 6);
-        px(ctx, 12, 8, '#ff7a3d', 5, 6);
-        px(ctx, 13, 10, '#ffd04a', 3, 5);
-        px(ctx, 14, 12, '#fff4b0', 1, 3);
-        px(ctx, 10, 11, '#ff7a3d', 2, 2);
-        px(ctx, 17, 9, '#ff7a3d', 2, 2);
-        // embers
-        px(ctx, 5, 6, '#ffd04a');
-        px(ctx, 21, 4, '#ff9a55');
-        px(ctx, 23, 12, '#fff4b0');
+        base(ctx, w, h, '#1a0d08', '#f5627f');
+        for (let y = 8; y <= 34; y++) {
+            const t = (y - 8) / 26;
+            const half = Math.round(1 + Math.pow(t, 0.65) * 11);
+            line(ctx, 16 - half, y, 16 + half, y, INK);
+        }
+        for (let y = 9; y <= 33; y++) {
+            const t = (y - 9) / 24;
+            const half = Math.max(0, Math.round(Math.pow(t, 0.65) * 10));
+            if (half > 0)
+                line(ctx, 16 - half, y, 16 + half, y, '#ff7a3d');
+            if (half > 2 && y > 18)
+                line(ctx, 16 - half + 2, y, 16 + half - 2, y, '#ffd04a');
+            if (half > 3 && y > 26)
+                line(ctx, 15, y, 17, y, '#fff4b0');
+        }
+        px(ctx, 9, 24, '#ff7a3d', 4, 2);
+        px(ctx, 20, 21, '#ff7a3d', 3, 2);
+        starOutlined(ctx, 6, 7, '#ffd04a', 2);
+        px(ctx, 25, 9, '#ff9a55', 2, 2);
     },
     overcharge(ctx, w, h) {
-        base(ctx, w, h, '#14121c', '#ffe066', '#211d2d');
-        rect(ctx, 6, 10, 16, 17, '#c9c0ae');
-        rect(ctx, 7, 11, 14, 15, '#24222d');
-        rect(ctx, 10, 7, 8, 3, '#c9c0ae');
-        rect(ctx, 10, 6, 3, 1, '#ffe066');
-        // lightning
-        line(ctx, 15, 12, 11, 19, '#ffe066');
-        line(ctx, 11, 19, 15, 19, '#fff4b0');
-        line(ctx, 15, 19, 12, 25, '#ffe066');
-        // sparks
-        star(ctx, 4, 7, '#ffe066');
-        star(ctx, 24, 9, '#fff4b0');
-        px(ctx, 4, 23, '#ff9a55');
-        px(ctx, 25, 25, '#ff9a55');
+        base(ctx, w, h, '#14121c', '#ffe066');
+        outlineRect(ctx, 8, 11, 16, 23, '#c9c0ae');
+        outlineRect(ctx, 13, 6, 6, 6, '#c9c0ae');
+        rect(ctx, 10, 13, 12, 19, '#24222d');
+        rect(ctx, 10, 13, 12, 1, '#7d8198');
+        line(ctx, 18, 15, 12, 23, INK);
+        line(ctx, 18, 15, 12, 23, '#ffe066');
+        line(ctx, 12, 23, 17, 23, INK);
+        line(ctx, 12, 23, 17, 23, '#fff4b0');
+        line(ctx, 17, 23, 14, 30, INK);
+        line(ctx, 17, 23, 14, 30, '#ffe066');
+        starOutlined(ctx, 5, 8, '#ffe066', 2);
+        starOutlined(ctx, 26, 30, '#ff9a55', 2);
     },
     straight_shooter(ctx, w, h) {
-        base(ctx, w, h, '#101a14', '#58cf7f', '#16261c');
+        base(ctx, w, h, '#101a14', '#58cf7f');
         for (let i = 0; i < 4; i++) {
-            const x = 3 + i * 5;
-            const y = 25 - i * 5;
-            rect(ctx, x, y, 6, 5, i % 2 ? '#2fa866' : '#1c8551');
-            rect(ctx, x, y, 6, 1, '#a4f5a8');
-            digit(ctx, i + 1, x + 1, y + 1, 1, '#0f3d2a');
+            const x = 3 + i * 6;
+            const y = 30 - i * 6;
+            outlineRect(ctx, x, y, 8, 7, i % 2 ? '#2fa866' : '#1c8551');
+            px(ctx, x + 2, y + 2, '#a4f5a8', 4, 1);
+            blockDigit(ctx, i + 1, x + 2, y + 3, 1, INK);
         }
-        line(ctx, 5, 7, 21, 5, '#a4f5a8');
-        line(ctx, 21, 5, 17, 3, '#a4f5a8');
-        line(ctx, 21, 5, 18, 8, '#a4f5a8');
-        star(ctx, 23, 12, '#ffffff');
+        starOutlined(ctx, 25, 7, '#ffffff', 2);
     },
     bookend(ctx, w, h) {
-        base(ctx, w, h, '#161020', '#b98cff', '#211735');
-        rect(ctx, 5, 6, 2, 24, '#c9b6ff');
-        rect(ctx, 21, 6, 2, 24, '#c9b6ff');
-        rect(ctx, 5, 6, 4, 2, '#c9b6ff');
-        rect(ctx, 19, 6, 4, 2, '#c9b6ff');
-        rect(ctx, 5, 28, 4, 2, '#c9b6ff');
-        rect(ctx, 19, 28, 4, 2, '#c9b6ff');
-        digit(ctx, 4, 9, 14, 2, '#ff9ae0');
-        digit(ctx, 4, 16, 14, 2, '#ff9ae0');
-        for (let i = 0; i < 4; i++) {
-            px(ctx, 13, 12 + i * 3, '#ffd04a', 2, 1);
-            px(ctx, 13, 13 + i * 3, '#8a4a0c', 2, 1);
-        }
-        star(ctx, 14, 8, '#ffffff');
+        base(ctx, w, h, '#161020', '#b98cff');
+        outlineRect(ctx, 6, 8, 5, 24, '#c9b6ff');
+        rect(ctx, 7, 9, 3, 22, '#161020');
+        outlineRect(ctx, 21, 8, 5, 24, '#c9b6ff');
+        rect(ctx, 22, 9, 3, 22, '#161020');
+        outlineRect(ctx, 6, 8, 9, 4, '#c9b6ff');
+        outlineRect(ctx, 17, 8, 9, 4, '#c9b6ff');
+        outlineRect(ctx, 6, 28, 9, 4, '#c9b6ff');
+        outlineRect(ctx, 17, 28, 9, 4, '#c9b6ff');
+        outlineDisc(ctx, 16, 20, 5, '#ff9ae0');
+        px(ctx, 15, 19, '#fff4b0', 2, 2);
+        starOutlined(ctx, 16, 10, '#ffffff', 1);
     },
     storm_chaser(ctx, w, h) {
-        base(ctx, w, h, '#100b1e', '#b98cff', '#1a1230');
-        disc(ctx, 8, 11, 4, '#3c3f52');
-        disc(ctx, 13, 9, 5, '#515469');
-        disc(ctx, 19, 11, 4, '#3c3f52');
-        rect(ctx, 5, 11, 18, 4, '#515469');
-        // eye
-        disc(ctx, 14, 13, 2, '#ffe066');
-        px(ctx, 14, 13, '#10081c', 1, 2);
-        // bolt
-        line(ctx, 15, 15, 10, 23, '#ffe066');
-        line(ctx, 10, 23, 15, 23, '#fff4b0');
-        line(ctx, 15, 23, 11, 31, '#ffe066');
-        // rain
-        px(ctx, 6, 20, '#8eeae8', 1, 3);
-        px(ctx, 22, 19, '#8eeae8', 1, 3);
-        px(ctx, 24, 25, '#8eeae8', 1, 2);
-        star(ctx, 5, 5, '#ffffff');
+        base(ctx, w, h, '#100b1e', '#b98cff');
+        disc(ctx, 10, 15, 6, INK);
+        disc(ctx, 17, 12, 7, INK);
+        disc(ctx, 24, 15, 6, INK);
+        rect(ctx, 5, 15, 22, 7, INK);
+        disc(ctx, 10, 15, 5, '#3c3f52');
+        disc(ctx, 17, 12, 6, '#515469');
+        disc(ctx, 24, 15, 5, '#3c3f52');
+        rect(ctx, 6, 15, 19, 5, '#515469');
+        px(ctx, 9, 13, '#8eeae8', 3, 2);
+        px(ctx, 17, 11, '#d0d3df', 4, 2);
+        line(ctx, 18, 21, 11, 30, INK);
+        line(ctx, 18, 21, 11, 30, '#ffe066');
+        line(ctx, 11, 30, 18, 30, INK);
+        line(ctx, 11, 30, 18, 30, '#fff4b0');
+        line(ctx, 18, 30, 13, 37, INK);
+        line(ctx, 18, 30, 13, 37, '#ffe066');
+        px(ctx, 6, 24, '#8eeae8', 1, 4);
+        px(ctx, 25, 22, '#8eeae8', 1, 4);
+        starOutlined(ctx, 5, 6, '#ffffff', 2);
     },
     slot_machine(ctx, w, h) {
-        base(ctx, w, h, '#1b0d12', '#f5627f', '#2a141c');
-        rect(ctx, 4, 8, 20, 20, '#8a4a0c');
-        rect(ctx, 5, 9, 18, 18, '#c7791f');
-        rect(ctx, 6, 11, 16, 7, '#10081c');
-        for (let i = 0; i < 3; i++)
-            digit(ctx, 7, 7 + i * 5, 12, 1, i === 1 ? '#fff4b0' : '#ffd04a');
-        rect(ctx, 8, 21, 12, 2, '#5c0f24');
-        rect(ctx, 23, 12, 2, 8, '#c9c0ae');
-        disc(ctx, 24, 11, 2, '#f5627f');
-        px(ctx, 10, 26, '#ffd04a');
-        px(ctx, 14, 26, '#fff4b0');
-        px(ctx, 18, 26, '#ffd04a');
+        base(ctx, w, h, '#1b0d12', '#f5627f');
+        outlineRect(ctx, 4, 7, 24, 28, '#c7791f');
+        rect(ctx, 6, 9, 20, 24, '#8a4a0c');
+        outlineRect(ctx, 7, 12, 18, 10, '#10081c');
+        blockDigit(ctx, 7, 9, 15, 1, '#ffd04a');
+        blockDigit(ctx, 7, 15, 15, 1, '#fff4b0');
+        blockDigit(ctx, 7, 21, 15, 1, '#ffd04a');
+        rect(ctx, 8, 25, 16, 2, '#5c0f24');
+        px(ctx, 11, 29, '#ffd04a', 2, 2);
+        px(ctx, 15, 29, '#fff4b0', 2, 2);
+        px(ctx, 19, 29, '#ffd04a', 2, 2);
+        outlineRect(ctx, 28, 12, 2, 10, '#c9c0ae');
+        outlineDisc(ctx, 29, 10, 3, '#f5627f');
     },
     mutation_magnet(ctx, w, h) {
-        base(ctx, w, h, '#11131f', '#8eeae8', '#1a1f30');
-        // U magnet
-        rect(ctx, 7, 8, 5, 16, '#f5627f');
-        rect(ctx, 16, 8, 5, 16, '#58a0f7');
-        rect(ctx, 7, 22, 14, 4, '#c9c0ae');
-        rect(ctx, 7, 8, 5, 3, '#ffb3c0');
-        rect(ctx, 16, 8, 5, 3, '#a8dcff');
-        rect(ctx, 9, 10, 1, 10, '#ffb3c0');
-        rect(ctx, 18, 10, 1, 10, '#a8dcff');
-        // pulled stars
-        star(ctx, 14, 5, '#ffffff');
-        star(ctx, 23, 8, '#ffd04a');
-        star(ctx, 4, 10, '#8eeae8');
-        px(ctx, 14, 12, '#e2bcff');
-        px(ctx, 14, 15, '#ff9ae0');
-        px(ctx, 23, 26, '#ffffff');
+        base(ctx, w, h, '#11131f', '#8eeae8');
+        // U magnet silhouette
+        rect(ctx, 7, 8, 7, 18, INK);
+        rect(ctx, 19, 8, 7, 18, INK);
+        rect(ctx, 7, 24, 19, 7, INK);
+        rect(ctx, 8, 9, 5, 15, '#f5627f');
+        rect(ctx, 20, 9, 5, 15, '#58a0f7');
+        rect(ctx, 8, 25, 17, 5, '#c9c0ae');
+        rect(ctx, 8, 9, 5, 3, '#ffb3c0');
+        rect(ctx, 20, 9, 5, 3, '#a8dcff');
+        px(ctx, 10, 12, '#ffb3c0', 1, 8);
+        px(ctx, 21, 12, '#a8dcff', 1, 8);
+        starOutlined(ctx, 16, 5, '#ffffff', 2);
+        starOutlined(ctx, 28, 11, '#ffd04a', 2);
+        starOutlined(ctx, 3, 15, '#8eeae8', 2);
+        px(ctx, 16, 15, '#e2bcff', 2, 2);
+        px(ctx, 16, 19, '#ff9ae0', 2, 2);
     },
 };
 
@@ -378,37 +379,31 @@ export function paintCardArt(ctx, w, h, id) {
     if (draw)
         draw(ctx, w, h);
     else {
-        base(ctx, w, h, '#121018', '#515469', '#1c1924');
-        star(ctx, Math.floor(w / 2), Math.floor(h / 2), '#ffffff');
+        base(ctx, w, h, '#121018', '#515469');
+        starOutlined(ctx, 16, 20, '#ffffff', 3);
     }
 }
 
 export function paintCardBack(ctx, w, h) {
     ctx.clearRect(0, 0, w, h);
     ctx.imageSmoothingEnabled = false;
-    base(ctx, w, h, '#120a1c', '#8a45d8', '#1c102a');
-    // inner frame
-    rect(ctx, 3, 3, w - 6, 1, '#c9b6ff');
-    rect(ctx, 3, h - 4, w - 6, 1, '#c9b6ff');
-    rect(ctx, 3, 3, 1, h - 6, '#c9b6ff');
-    rect(ctx, w - 4, 3, 1, h - 6, '#c9b6ff');
-    // central eye / diamond
-    for (let i = 0; i < 6; i++) {
-        line(ctx, 14 - i, 18, 14, 18 - i, '#8a45d8');
-        line(ctx, 14 + i, 18, 14, 18 - i, '#8a45d8');
-        line(ctx, 14 - i, 18, 14, 18 + i, '#8a45d8');
-        line(ctx, 14 + i, 18, 14, 18 + i, '#8a45d8');
+    base(ctx, w, h, '#120a1c', '#8a45d8');
+    outlineRect(ctx, 6, 6, 20, 28, '#1c102a');
+    // central diamond
+    for (let y = 8; y <= 32; y++) {
+        const t = 1 - Math.abs(y - 20) / 12;
+        const half = Math.round(t * 9);
+        line(ctx, 16 - half, y, 16 + half, y, INK);
+        if (half > 1) {
+            line(ctx, 16 - half + 1, y, 15, y, '#8a45d8');
+            line(ctx, 16, y, 16 + half - 1, y, '#c9b6ff');
+        }
     }
-    disc(ctx, 14, 18, 4, '#ffd04a');
-    disc(ctx, 14, 18, 2, '#1a1026');
-    px(ctx, 14, 17, '#fff4b0');
-    star(ctx, 5, 7, '#ff9ae0');
-    star(ctx, 23, 7, '#8eeae8');
-    star(ctx, 5, 30, '#8eeae8');
-    star(ctx, 23, 30, '#ff9ae0');
-    // corner clasps
-    px(ctx, 2, 2, '#ffd04a', 3, 2);
-    px(ctx, w - 5, 2, '#ffd04a', 3, 2);
-    px(ctx, 2, h - 4, '#ffd04a', 3, 2);
-    px(ctx, w - 5, h - 4, '#ffd04a', 3, 2);
+    outlineDisc(ctx, 16, 20, 5, '#ffd04a');
+    disc(ctx, 16, 20, 3, '#1a1026');
+    px(ctx, 16, 19, '#fff4b0', 1, 2);
+    starOutlined(ctx, 5, 5, '#ff9ae0', 2);
+    starOutlined(ctx, 27, 5, '#8eeae8', 2);
+    starOutlined(ctx, 5, 35, '#8eeae8', 2);
+    starOutlined(ctx, 27, 35, '#ff9ae0', 2);
 }
