@@ -100,7 +100,7 @@ describe('weather', () => {
   it('resolves the exact admin-selected mutation with its full luck multiplier', () => {
     const weather = WEATHERS.find((w) => w.id === 'meteor')!;
     const mutation = mutationById(weather, 'extinction');
-    expect(mutation?.name).toBe('EXTINCTION');
+    expect(mutation?.name).toBe('DEEP FRYER');
     expect(mutation?.luck).toBe(12);
     expect(mutation?.weatherId).toBe('meteor');
     expect(mutationById(weather, 'polar')).toBeNull();

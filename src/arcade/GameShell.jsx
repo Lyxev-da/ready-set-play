@@ -28,7 +28,7 @@ export default function GameShell() {
       void flushCloudSaves();
     };
   }, []);
-  if (!ready) return <main className="arcade-loading" aria-busy="true"><h1>ONE IN A ZILLION</h1><p>OPENING THE ARCADE…</p></main>;
+  if (!ready) return <main className="arcade-loading" aria-busy="true"><h1>READY, SET, FRY</h1><p>HEATING THE OIL…</p></main>;
   return <>
     {mode ? <Game key={`${account?.id ?? 'guest'}:${mode}`} mode={mode} account={account} onExit={() => { void flushCloudSaves(); setMode(null); }} /> : <StartScreen account={account} onAuthChanged={setAccount} onPick={setMode} />}
     {notice && <p className="cloud-save-indicator" role="status">{notice}</p>}

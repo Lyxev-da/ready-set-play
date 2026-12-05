@@ -10,21 +10,22 @@ import { PackOpening } from './PackOpening';
 import { PixelIcon } from './PixelIcon';
 import { TraderPortrait } from './TraderPortrait';
 
-const GREETING = 'I sell possibilities. You bring the coins.';
+const GREETING = 'I sell buckets of possibility. You bring the coins.';
 const TALK = [
-    'Every pack is a little funeral for a coin.',
-    'The cards are not alive. That does not mean they are safe.',
-    'I do not gamble. I simply know how the table leans.',
-    'A rare card is just a common one that learned to bite.',
-    'Two slots. That is the whole philosophy.',
+    'Every bucket is a little funeral for a coin.',
+    'The pieces are not alive. That does not mean they are safe.',
+    'I do not gamble. I simply know which way the oil leans.',
+    'A rare piece is just a common one that learned to bite.',
+    'Two pockets. That is the whole philosophy.',
     'The house always wins. I am not the house.',
+    'Extra crispy is not a texture. It is a threat.',
 ];
 const RARITY_ORDER = ['common', 'uncommon', 'rare', 'epic'];
 const PULL_LINE = {
-    common: 'Paper and hope. The usual.',
-    uncommon: 'Something with teeth in there.',
-    rare: 'Ah. I was hoping you would not notice that one.',
-    epic: 'Put that somewhere safe. It bites.',
+    common: 'Batter and hope. The usual.',
+    uncommon: 'Something with a bit of crunch in there.',
+    rare: 'Ah. I was hoping you would not notice that piece.',
+    epic: 'Put that somewhere safe. It spits hot oil.',
 };
 
 const dayIndex = () => Math.floor(Date.now() / 86_400_000);
@@ -49,7 +50,7 @@ export function Merchant({ save, onClose, onBuyPack, onEquipCard }) {
             return;
         }
         setNote('');
-        setLine('Go on. Tear it.');
+        setLine('Go on. Rip the lid off.');
         setReveal(result);
     };
     const finishReveal = () => {
@@ -65,16 +66,16 @@ export function Merchant({ save, onClose, onBuyPack, onEquipCard }) {
     };
     const equip = (card) => {
         if (!owned.has(card.id)) {
-            setLine('That one is not in your binder yet.');
+            setLine('That one is not in your recipe book yet.');
             return;
         }
         if (equipped.length >= CARD_SLOTS && !equipped.includes(card.id)) {
-            setNote('TWO SLOTS FULL. UNEQUIP A CARD FIRST.');
+            setNote('TWO POCKETS FULL. UNEQUIP A CARD FIRST.');
             setLine('Two pockets, friend. Not three.');
             return;
         }
         setNote('');
-        setLine(equipped.includes(card.id) ? 'Back in the binder, then.' : 'Wear it well. It may wear you back.');
+        setLine(equipped.includes(card.id) ? 'Back in the recipe book, then.' : 'Wear it well. It may wear you back.');
         onEquipCard(card.id);
     };
 
@@ -86,8 +87,8 @@ export function Merchant({ save, onClose, onBuyPack, onEquipCard }) {
             <i className="trader-lamp" aria-hidden="true"/>
           </button>
           <div className="trader-name">
-            <b>MADAME NULL</b>
-            <span>DEALER IN IMPOSSIBLE ODDS</span>
+            <b>CAPTAIN CRUMB</b>
+            <span>FRYER OF IMPOSSIBLE ODDS</span>
             <i>CLICK TO TALK</i>
           </div>
         </div>
@@ -126,11 +127,11 @@ export function Merchant({ save, onClose, onBuyPack, onEquipCard }) {
       <div className="merchant-tabs" role="tablist" aria-label="Merchant sections">
         <Button variant="arcade" size="arcade" type="button" role="tab" aria-selected={tab === 'stock'} className={`btn btn-sm merchant-tab${tab === 'stock' ? ' is-on' : ''}`} onClick={() => { setTab('stock'); setLine(GREETING); }}>
           <PixelIcon name="gift" size={2}/>
-          STOCK
+          BUCKETS
         </Button>
         <Button variant="arcade" size="arcade" type="button" role="tab" aria-selected={tab === 'binder'} className={`btn btn-sm merchant-tab${tab === 'binder' ? ' is-on' : ''}`} onClick={() => setTab('binder')}>
           <PixelIcon name="book" size={2}/>
-          BINDER {owned.size}/{CARDS.length}
+          RECIPE BOOK {owned.size}/{CARDS.length}
         </Button>
       </div>
 
@@ -159,12 +160,12 @@ export function Merchant({ save, onClose, onBuyPack, onEquipCard }) {
               </article>);
         })}
           <p className="merchant-foot">
-            Duplicates are weighed back as coins. The cards live in your binder for both modes.
+            Duplicates are weighed back as coins. Every piece lives in your recipe book for both modes.
           </p>
         </div>)}
 
       {tab === 'binder' && (<>
-          <p className="merchant-foot">Click an owned card to slide it into a slot. Click an equipped card to put it back.</p>
+          <p className="merchant-foot">Click an owned piece to slide it into a pocket. Click an equipped piece to put it back.</p>
           <div className="binder-grid">
             {CARDS.map((card) => {
                 const has = owned.has(card.id);
@@ -179,6 +180,6 @@ export function Merchant({ save, onClose, onBuyPack, onEquipCard }) {
           EQUIPPED: {equippedCards(save).map((card) => card.name).join(' + ')}
         </p>)}
 
-      {reveal && (<PackOpening result={reveal} line="Go on. Tear it." onDone={finishReveal}/>)}
+      {reveal && (<PackOpening result={reveal} line="Go on. Rip the lid off." onDone={finishReveal}/>)}
     </section>);
 }

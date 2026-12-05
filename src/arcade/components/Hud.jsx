@@ -10,12 +10,12 @@ export function Hud({ save, accountName, isAdmin, onGift, onMute, onMode, onSky 
     const coins = useCountUp(save.coins, 450);
     const gift = dailyReady(save);
     return (<header className="hud">
-      <h1 className="logo" aria-label="One in a Zillion">
+      <h1 className="logo" aria-label="Ready, Set, Fry">
         <span className="logo-sm" aria-hidden="true">
-          ONE IN A
+          READY, SET,
         </span>
         <span className="logo-lg" aria-hidden="true">
-          ZILLION
+          FRY
         </span>
       </h1>
 
@@ -25,9 +25,9 @@ export function Hud({ save, accountName, isAdmin, onGift, onMute, onMode, onSky 
           <span>{accountName.toUpperCase()}</span>
         </Button>
 
-        <Button variant="arcade" size="arcade" type="button" className={`btn btn-sm mode-chip${hard ? ' is-hard' : ''}`} onClick={onMode} aria-label={`${hard ? 'Hardcore' : 'Standard'} mode. Open the mode select screen.`} title={`${hard ? 'Hardcore' : 'Standard'} mode · change mode`}>
+        <Button variant="arcade" size="arcade" type="button" className={`btn btn-sm mode-chip${hard ? ' is-hard' : ''}`} onClick={onMode} aria-label={`${hard ? 'Extra Crispy' : 'Classic Cut'} mode. Open the mode select screen.`} title={`${hard ? 'Extra Crispy' : 'Classic Cut'} mode · change mode`}>
           <PixelIcon name={hard ? 'skull' : 'star'} size={2}/>
-          <span>{hard ? 'HARDCORE' : 'STANDARD'}</span>
+          <span>{hard ? 'EXTRA CRISPY' : 'CLASSIC CUT'}</span>
         </Button>
 
         <WeatherChip onOpen={onSky}/>

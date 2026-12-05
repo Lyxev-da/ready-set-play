@@ -1,6 +1,6 @@
-# Ready, Set, Play
+# Ready, Set, Fry
 
-run the game
+A greasy pixel chicken arcade. Run the game:
 
 This project was built with [Lovable](https://lovable.dev).
 

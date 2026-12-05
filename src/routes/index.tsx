@@ -6,10 +6,10 @@ const GameShell = lazy(() => import("@/arcade/GameShell"));
 export const Route = createFileRoute("/")({
   head: () => ({
     meta: [
-      { title: "One in a Zillion — Pixel Number Arcade" },
-      { name: "description", content: "Roll a number, uncover stacking patterns, collect rare tiers, and play Standard or Hardcore in One in a Zillion." },
-      { property: "og:title", content: "One in a Zillion — Pixel Number Arcade" },
-      { property: "og:description", content: "Chase rare number patterns in the original pixel arcade, with Standard and Hardcore runs." },
+      { title: "Ready, Set, Fry — Pixel Chicken Arcade" },
+      { name: "description", content: "Roll a basket, stack number patterns, collect crispy tiers, and play Classic Cut or Extra Crispy in Ready, Set, Fry." },
+      { property: "og:title", content: "Ready, Set, Fry — Pixel Chicken Arcade" },
+      { property: "og:description", content: "Chase rare number patterns in a greasy pixel arcade, with Classic Cut and Extra Crispy runs." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -18,7 +18,7 @@ export const Route = createFileRoute("/")({
 });
 
 function Loading() {
-  return <main className="arcade-loading" aria-busy="true"><h1>ONE IN A ZILLION</h1><p>OPENING THE ARCADE…</p></main>;
+  return <main className="arcade-loading" aria-busy="true"><h1>READY, SET, FRY</h1><p>HEATING THE OIL…</p></main>;
 }
 
 function Index() {

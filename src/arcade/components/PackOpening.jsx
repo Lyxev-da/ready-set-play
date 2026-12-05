@@ -55,11 +55,11 @@ export function PackOpening({ result, line, onDone }) {
     return (<div className={`pack-opening ${heat}`} role="dialog" aria-modal="true" aria-label="Pack opening">
       {phase !== 'cards' && (<div className={`pack-tear-stage${phase === 'tear' ? ' is-tearing' : ''}`}>
           <p className="trader-line">“{line}”</p>
-          <button type="button" className="pack-tear-button" onClick={tear} disabled={phase === 'tear'} aria-label={`Tear open ${result.pack.name}`}>
+          <button type="button" className="pack-tear-button" onClick={tear} disabled={phase === 'tear'} aria-label={`Rip open ${result.pack.name}`}>
             <span className="pack-tear-art"><PackArt pack={result.pack}/></span>
-            <span className="pack-tear-label">{phase === 'tear' ? 'TEARING…' : 'TEAR IT OPEN'}</span>
+            <span className="pack-tear-label">{phase === 'tear' ? 'RIPPING…' : 'RIP IT OPEN'}</span>
           </button>
-          <p className="pack-tear-sub">{result.pack.name} · {result.pack.size} CARDS · {fmt(result.price ?? result.pack.price)} COINS</p>
+          <p className="pack-tear-sub">{result.pack.name} · {result.pack.size} PIECES · {fmt(result.price ?? result.pack.price)} COINS</p>
         </div>)}
 
       {phase === 'cards' && (<div className="pack-deal-stage">

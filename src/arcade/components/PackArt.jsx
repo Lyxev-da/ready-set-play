@@ -4,26 +4,61 @@ const INK = '#090711';
 
 const PALETTES = {
     booster: {
-        body: '#2f6fe0',
-        bodyHi: '#58a0f7',
-        bodyLo: '#16307f',
+        body: '#d94a1f',
+        stripe: '#f4ecd8',
+        bodyLo: '#8a2410',
+        trim: '#ffd04a',
+        thin: '#fff4b0',
         band: '#1a1026',
-        trim: '#8eeae8',
-        gem: '#ffd04a',
-        gemHi: '#fff4b0',
+        meat: '#ff9a55',
+        meatHi: '#ffd04a',
+        meatLo: '#c7791f',
+        bone: '#fff4b0',
     },
     golden: {
-        body: '#c7791f',
-        bodyHi: '#ffd04a',
-        bodyLo: '#8a4a0c',
+        body: '#ffd04a',
+        stripe: '#a01845',
+        bodyLo: '#c7791f',
+        trim: '#fff4b0',
+        thin: '#ffffff',
         band: '#2a0a12',
-        trim: '#ffe066',
-        gem: '#f5627f',
-        gemHi: '#ffb3c0',
+        meat: '#ff9a55',
+        meatHi: '#fff4b0',
+        meatLo: '#c7791f',
+        bone: '#ffffff',
     },
 };
 
-/** A 32×44 pixel foil pack, drawn once and scaled with crisp pixels. */
+const px = (ctx, x, y, c, w = 1, h = 1) => {
+    ctx.fillStyle = c;
+    ctx.fillRect(x | 0, y | 0, w, h);
+};
+
+const disc = (ctx, cx, cy, r, c) => {
+    for (let y = Math.floor(cy - r); y <= Math.ceil(cy + r); y++) {
+        for (let x = Math.floor(cx - r); x <= Math.ceil(cx + r); x++) {
+            const dx = x + 0.5 - cx;
+            const dy = y + 0.5 - cy;
+            if (dx * dx + dy * dy <= r * r)
+                px(ctx, x, y, c);
+        }
+    }
+};
+
+const drumstick = (ctx, x, y, p) => {
+    // bone
+    px(ctx, x - 1, y - 9, 4, 8, INK);
+    px(ctx, x, y - 8, 2, 6, p.bone);
+    px(ctx, x - 2, y - 10, 6, 4, INK);
+    px(ctx, x - 1, y - 9, 4, 2, p.bone);
+    // meat
+    disc(ctx, x, y, 5, INK);
+    disc(ctx, x, y, 4, p.meat);
+    disc(ctx, x - 1, y - 1, 2, p.meatHi);
+    px(ctx, x + 2, y + 2, p.meatLo, 2, 2);
+};
+
+/** A 32×44 bucket of chicken pieces, drawn once and scaled crisply. */
 export function PackArt({ pack }) {
     const ref = useRef(null);
     useEffect(() => {
@@ -39,63 +74,40 @@ export function PackArt({ pack }) {
         const p = PALETTES[pack?.id] ?? PALETTES.booster;
         ctx.clearRect(0, 0, w, h);
 
-        // crimped top
-        ctx.fillStyle = INK;
-        ctx.fillRect(2, 0, w - 4, 10);
-        for (let x = 3; x < w - 3; x += 3) {
-            ctx.fillStyle = x % 6 ? p.bodyHi : p.bodyLo;
-            ctx.fillRect(x, 1, 2, 6);
-        }
+        // pieces above the rim
+        drumstick(ctx, 8, 12, p);
+        drumstick(ctx, 17, 9, p);
+        drumstick(ctx, 25, 13, p);
 
-        // body outline
-        ctx.fillStyle = INK;
-        ctx.fillRect(2, 8, w - 4, h - 10);
-        ctx.fillStyle = p.body;
-        ctx.fillRect(3, 9, w - 6, h - 12);
-        ctx.fillStyle = p.bodyHi;
-        ctx.fillRect(4, 10, 3, h - 14);
-        ctx.fillStyle = p.bodyLo;
-        ctx.fillRect(w - 6, 10, 3, h - 14);
+        // bucket rim
+        px(ctx, 3, 13, 26, 6, INK);
+        px(ctx, 4, 14, 24, 4, p.trim);
+        px(ctx, 5, 14, 22, 1, p.thin);
 
-        // single foil glint
-        ctx.fillStyle = p.bodyHi;
-        for (let y = 14; y < h - 8; y += 9)
-            ctx.fillRect(9, y, w - 18, 1);
+        // bucket body
+        px(ctx, 4, 18, 24, 22, INK);
+        px(ctx, 5, 19, 22, 20, p.body);
+        for (let x = 7; x < 27; x += 6)
+            px(ctx, x, 19, 3, 20, p.stripe);
+        px(ctx, 5, 19, 3, 20, p.bodyLo);
+        px(ctx, 26, 19, 1, 20, p.bodyLo);
+        px(ctx, 4, h - 4, 24, 3, INK);
+        px(ctx, 5, h - 5, 22, 2, p.trim);
 
         // label band
-        ctx.fillStyle = INK;
-        ctx.fillRect(5, 15, w - 10, 14);
-        ctx.fillStyle = p.band;
-        ctx.fillRect(6, 16, w - 12, 12);
-        ctx.fillStyle = p.trim;
-        ctx.fillRect(6, 16, w - 12, 1);
-        ctx.fillRect(6, 27, w - 12, 1);
+        px(ctx, 8, 24, 16, 10, INK);
+        px(ctx, 9, 25, 14, 8, p.band);
+        px(ctx, 9, 25, 14, 1, p.trim);
+        px(ctx, 9, 32, 14, 1, p.trim);
+        // little chicken mark
+        px(ctx, 14, 27, 4, 4, p.trim);
+        px(ctx, 15, 28, 2, 1, p.band);
+        px(ctx, 13, 28, 1, 1, p.trim);
+        px(ctx, 18, 29, 1, 1, p.trim);
 
-        // gem
-        ctx.fillStyle = INK;
-        ctx.fillRect(12, 18, 8, 9);
-        ctx.fillStyle = p.gem;
-        ctx.fillRect(13, 19, 6, 7);
-        ctx.fillStyle = p.gemHi;
-        ctx.fillRect(15, 20, 2, 3);
-        ctx.fillStyle = p.bodyLo;
-        ctx.fillRect(13, 23, 2, 3);
-
-        // seal
-        ctx.fillStyle = INK;
-        ctx.fillRect(w - 11, 33, 7, 7);
-        ctx.fillStyle = p.trim;
-        ctx.fillRect(w - 10, 34, 5, 5);
-        ctx.fillStyle = p.band;
-        ctx.fillRect(w - 9, 35, 3, 3);
-
-        // tear notch + bottom shadow
-        ctx.fillStyle = INK;
-        ctx.fillRect(w - 9, 5, 5, 2);
-        ctx.fillStyle = p.trim;
-        ctx.fillRect(w - 8, 5, 2, 1);
-        ctx.fillStyle = INK;
-        ctx.fillRect(2, h - 3, w - 4, 3);
+        // foil glint
+        px(ctx, 12, 37, 8, 1, p.thin);
+        px(ctx, 21, 35, 1, 2, p.band);
     }, [pack]);
     return <canvas ref={ref} width={32} height={44} className="pack-art-canvas" aria-hidden="true"/>;
 }

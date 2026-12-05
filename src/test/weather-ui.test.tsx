@@ -61,7 +61,7 @@ describe('weather UI', () => {
     expect(screen.getByText(/% MUTATION CHANCE\./)).not.toBeNull();
   });
 
-  it('lets an admin lock Meteor Shower and arm Extinction for the next roll', () => {
+  it('lets an admin lock Hot Oil Splash and arm Deep Fryer for the next roll', () => {
     const onForceMutation = vi.fn();
     render(
       <Panel
@@ -94,7 +94,7 @@ describe('weather UI', () => {
     fireEvent.change(screen.getByLabelText('Admin next roll mutation'), { target: { value: 'extinction' } });
     fireEvent.click(screen.getByRole('button', { name: 'ARM NEXT ROLL' }));
     expect(onForceMutation).toHaveBeenCalledWith('meteor', 'extinction');
-    expect(screen.getByText('EXTINCTION', { exact: true })).not.toBeNull();
+    expect(screen.getByText('DEEP FRYER', { exact: true })).not.toBeNull();
     expect(screen.getByText('×12 LUCK', { exact: true })).not.toBeNull();
   });
 });

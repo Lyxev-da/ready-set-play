@@ -12,30 +12,30 @@ import { WeatherLayer } from './WeatherLayer';
 const INFO = {
     normal: {
         mode: 'normal',
-        name: 'STANDARD',
-        eyebrow: 'THE FULL ARCADE',
-        desc: 'Every upgrade on the shelf. Stack luck, coins and faster rolls, then chase the rarer tiers.',
+        name: 'CLASSIC CUT',
+        eyebrow: 'THE FULL MENU',
+        desc: 'Everything on the menu. Stack luck, crumbs and faster baskets, then chase the rarer tiers.',
         plate: 'mat-2',
         rules: [
-            { ok: true, text: 'Loaded dice, lucky nudges, streaks and coin boosts' },
-            { ok: true, text: 'Daily ×2 luck charm' },
-            { ok: true, text: 'Auto-roll and extra digit slots' },
-            { ok: true, text: 'Time-based skies and luck mutations' },
+            { ok: true, text: 'Loaded dice, lucky nudges, streaks and crumb boosts' },
+            { ok: true, text: 'Daily ×2 batter charm' },
+            { ok: true, text: 'Auto-fryer and extra tray slots' },
+            { ok: true, text: 'Time-based seasonings and crispy mutations' },
             { ok: true, text: `All 26 patterns and ${TIERS.length} tiers` },
         ],
     },
     hardcore: {
         mode: 'hardcore',
-        name: 'HARDCORE',
-        eyebrow: 'PURE RAW LUCK',
-        desc: 'Nothing you buy boosts your odds. Luck is sealed at ×1.00 — only the sky can bend the dice.',
+        name: 'EXTRA CRISPY',
+        eyebrow: 'PURE HEAT',
+        desc: 'Nothing on the menu boosts your odds. Luck is sealed at ×1.00 — only the seasoning can bend the dice.',
         plate: 'mat-5',
         rules: [
             { ok: false, text: 'No luck upgrades' },
             { ok: false, text: 'No charms or charge bonuses' },
-            { ok: false, text: 'No coin or speed boosts' },
-            { ok: true, text: 'Only digit slots and auto-roll for sale' },
-            { ok: true, text: 'Weather mutations can still strike' },
+            { ok: false, text: 'No crumb or speed boosts' },
+            { ok: true, text: 'Only tray slots and auto-fryer for sale' },
+            { ok: true, text: 'Seasoning mutations can still strike' },
         ],
     },
 };
@@ -76,17 +76,17 @@ export function StartScreen({ account, onAuthChanged, onPick }) {
       <div className="start-inner">
         <AccountPanel account={account} onAuthChanged={onAuthChanged}/>
         <header className="start-head">
-          <h1 className="logo start-logo" aria-label="One in a Zillion">
+          <h1 className="logo start-logo" aria-label="Ready, Set, Fry">
             <span className="logo-sm" aria-hidden="true">
-              ONE IN A
+              READY, SET,
             </span>
             <span className="logo-lg" aria-hidden="true">
-              ZILLION
+              FRY
             </span>
           </h1>
-          <p className="start-title">CHOOSE YOUR RUN</p>
+          <p className="start-title">CHOOSE YOUR ORDER</p>
           <p className="start-sub">
-            Roll a number. Every pattern hiding in its digits stacks the rarity. Decide how much help you get.
+            Roll a basket. Every pattern hiding in the digits stacks the batter. Decide how crispy you want it.
           </p>
           <StartWeather/>
         </header>
@@ -96,7 +96,7 @@ export function StartScreen({ account, onAuthChanged, onPick }) {
         </div>
 
         <p className="start-foot">
-          <PixelIcon name="coin" size={2}/> Progress stays separate per mode and is saved on this device. Local players can rank their best roll on the global leaderboard. Guests can still play.
+          <PixelIcon name="coin" size={2}/> Progress stays separate per basket and is saved on this device. Local players can rank their best order on the global leaderboard. Guests can still play.
         </p>
       </div>
       <canvas ref={front} className="fx-canvas fx-front" aria-hidden="true"/>

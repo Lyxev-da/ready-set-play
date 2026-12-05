@@ -206,8 +206,8 @@ export function Stage({ view, save, busy, canNudge, api, onRoll, onNudge, onAuto
 
         <div className="deck">
           <div className="deck-meters">
-          {hard ? (<div className="charge is-hc" role="img" aria-label="Hardcore mode. No upgrades and base luck ×1.00. Weather mutations can still strike a roll.">
-              <span>HARDCORE</span>
+          {hard ? (<div className="charge is-hc" role="img" aria-label="Extra Crispy mode. No upgrades and base luck ×1.00. Weather mutations can still strike a roll.">
+              <span>EXTRA CRISPY</span>
               <i className="hc-meter" aria-hidden="true"/>
               <b>PURE LUCK ×1.00</b>
             </div>) : (<div className={`charge${charged ? ' is-full' : ''}`} role="img" aria-label={charged ? 'Charged roll ready: triple luck' : `Charge ${save.chargeCount} of ${every}`}>

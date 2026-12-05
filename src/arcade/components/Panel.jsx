@@ -55,9 +55,9 @@ export function Panel({ save, tab, open, account, isAdmin, canDev = isAdmin, sav
                 <PixelIcon name="user" size={2}/>
                 {account.name.toUpperCase()}
               </span>)}
-            {hard && (<span className="panel-mode" aria-label="Hardcore save">
+            {hard && (<span className="panel-mode" aria-label="Extra Crispy save">
                 <PixelIcon name="skull" size={2}/>
-                HARDCORE
+                EXTRA CRISPY
               </span>)}
             <Button variant="arcade" size="arcade" type="button" className="btn btn-sm btn-icon sheet-close" onClick={onClose} aria-label="Close panel">
               <PixelIcon name="close" size={2}/>
@@ -86,7 +86,7 @@ function Shop({ save, onBuy, onEvolve }) {
       {hard && (<p className="shop-note">
           <PixelIcon name="skull" size={2}/>
           <span>
-            <b>PURE LUCK.</b> Hardcore sells only digit slots and auto-roll. Luck, charms, coins and speed boosts are
+            <b>PURE HEAT.</b> Extra Crispy sells only digit slots and auto-roll. Luck, charms, coins and speed boosts are
             not for sale.
           </span>
         </p>)}
@@ -401,7 +401,7 @@ function Vault({ save, account, saveNotice, onSwitchMode, onExportSave, onImport
 
       <div className="vault-foot">
         <p>
-          <b>{save.mode === 'hardcore' ? 'HARDCORE' : 'STANDARD'}</b> save. Each mode keeps its own progress.
+          <b>{save.mode === 'hardcore' ? 'EXTRA CRISPY' : 'CLASSIC CUT'}</b> save. Each mode keeps its own progress.
         </p>
         <Button variant="arcade" size="arcade" type="button" className="btn btn-sm" onClick={onSwitchMode}>
           CHANGE MODE
@@ -465,7 +465,7 @@ function Leaderboard({ save, account, onSwitchMode }) {
         <p>A local player profile can publish your best roll on the global leaderboard. Profiles and saved progress stay on this device.</p>
         <ol>
           <li>Create or sign in on the mode select screen.</li>
-          <li>Your best roll is ranked worldwide, separately in Standard and Hardcore.</li>
+          <li>Your best basket is ranked worldwide, separately in Classic Cut and Extra Crispy.</li>
         </ol>
         <Button variant="arcade" size="arcade" type="button" className="btn btn-gold" onClick={onSwitchMode}>
           OPEN ACCOUNT SCREEN
@@ -478,7 +478,7 @@ function Leaderboard({ save, account, onSwitchMode }) {
     const myIndex = rows.findIndex((r) => r.id === myPk);
     const mine = myIndex >= 0 ? rows[myIndex] : null;
     const hiddenDev = account.role === 'admin' && !board.devPublish;
-    const modeName = filter === 'normal' ? 'STANDARD' : 'HARDCORE';
+    const modeName = filter === 'normal' ? 'CLASSIC CUT' : 'EXTRA CRISPY';
     const headline = board.status === 'live'
         ? `LIVE · ${board.sourcesOk}/${board.sourcesTotal} RELAYS`
         : board.status === 'offline'
@@ -509,7 +509,7 @@ function Leaderboard({ save, account, onSwitchMode }) {
 
       <div className="board-tabs" role="tablist" aria-label="Leaderboard mode">
         {['normal', 'hardcore'].map((m) => (<Button variant="arcade" size="arcade" key={m} type="button" role="tab" aria-selected={filter === m} className="board-tab" onClick={() => setFilter(m)}>
-            {m === 'normal' ? 'STANDARD' : 'HARDCORE'}
+            {m === 'normal' ? 'CLASSIC CUT' : 'EXTRA CRISPY'}
           </Button>))}
       </div>
 
@@ -546,7 +546,7 @@ function Leaderboard({ save, account, onSwitchMode }) {
 /* ---------- zzzk local developer tools ---------- */
 function AdminPanel({ save, account, forced, forceNote, onAdminAction, onForce, forcedMutation, mutationNote, onForceMutation, onRollBest, onRollInfinity, }) {
     const hard = save.mode === 'hardcore';
-    const hardcoreBadge = hard ? 'HARDCORE' : 'STANDARD';
+    const hardcoreBadge = hard ? 'EXTRA CRISPY' : 'CLASSIC CUT';
     const board = useBoard();
     const wx = useWeather();
     const profile = account?.name?.toUpperCase() ?? 'GUEST';
@@ -670,7 +670,7 @@ function AdminPanel({ save, account, forced, forceNote, onAdminAction, onForce, 
         </Button>
         <Button variant="arcade" size="arcade" type="button" className="admin-tool" onClick={() => onAdminAction('maxAll')}>
           <PixelIcon name={hard ? 'slot' : 'up'} size={3}/>
-          <span><b>{hard ? 'MAX LEGAL HARDCORE' : 'MAX ALL UPGRADES'}</b><small>{hard ? 'This still only grants digits and auto-roll.' : 'Maxes every Standard upgrade and clover tier.'}</small></span>
+          <span><b>{hard ? 'MAX LEGAL EXTRA CRISPY' : 'MAX ALL UPGRADES'}</b><small>{hard ? 'This still only grants digits and auto-roll.' : 'Maxes every Classic Cut upgrade and clover tier.'}</small></span>
         </Button>
         <Button variant="arcade" size="arcade" type="button" className="admin-tool" onClick={() => onAdminAction('claims')}>
           <PixelIcon name="check" size={3}/>

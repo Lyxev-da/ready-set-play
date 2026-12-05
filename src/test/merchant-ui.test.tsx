@@ -18,11 +18,11 @@ describe('merchant UI', () => {
         onEquipCard={() => {}}
       />,
     );
-    expect(screen.getByText('BOOSTER PACK')).not.toBeNull();
-    expect(screen.getByText('GOLDEN PACK')).not.toBeNull();
-    fireEvent.click(screen.getByRole('tab', { name: /BINDER/ }));
-    expect(screen.getByText('LUCKY SEVEN')).not.toBeNull();
-    expect(screen.getByText('SLOT MACHINE')).not.toBeNull();
+    expect(screen.getByText('SNACK BUCKET')).not.toBeNull();
+    expect(screen.getByText('FAMILY BUCKET')).not.toBeNull();
+    fireEvent.click(screen.getByRole('tab', { name: /RECIPE BOOK/ }));
+    expect(screen.getByText('LUCKY DRUMSTICK')).not.toBeNull();
+    expect(screen.getByText('BUCKET MACHINE')).not.toBeNull();
     expect(screen.getAllByText(/LOCKED/).length).toBeGreaterThan(0);
   });
 
@@ -34,7 +34,7 @@ describe('merchant UI', () => {
       price: 700,
     };
     render(<PackOpening result={result} line="Go on." onDone={() => {}} />);
-    expect(screen.getByText('TEAR IT OPEN')).not.toBeNull();
-    expect(screen.getByText(/BOOSTER PACK/)).not.toBeNull();
+    expect(screen.getByText('RIP IT OPEN')).not.toBeNull();
+    expect(screen.getByText(/SNACK BUCKET/)).not.toBeNull();
   });
 });
