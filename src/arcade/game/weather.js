@@ -277,6 +277,10 @@ export const WEATHERS = [
 const TOTAL_WEIGHT = WEATHERS.reduce((sum, w) => sum + w.weight, 0);
 const BY_ID = new Map(WEATHERS.map((w) => [w.id, w]));
 
+/** Local dev override: when set, every player-facing sky reads this instead. */
+let overrideId = null;
+const forcedWeather = () => (overrideId ? BY_ID.get(overrideId) ?? null : null);
+
 const mix = (a) => {
     let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b);
     h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
@@ -306,7 +310,7 @@ export function weatherForSlot(slot) {
 }
 
 export const slotOf = (now = Date.now()) => Math.floor(now / WEATHER_WINDOW_MS);
-export const weatherFor = (now = Date.now()) => weatherForSlot(slotOf(now));
+export const weatherFor = (now = Date.now()) => forcedWeather() ?? weatherForSlot(slotOf(now));
 
 /** Everything the UI needs for the current sky, refreshed once a second. */
 export function weatherState(now = Date.now()) {
@@ -316,7 +320,8 @@ export function weatherState(now = Date.now()) {
     return {
         now,
         slot,
-        weather: weatherForSlot(slot),
+        weather: forcedWeather() ?? weatherForSlot(slot),
+        forced: overrideId,
         startsAt,
         endsAt,
         remainingMs: Math.max(0, endsAt - now),
@@ -324,6 +329,19 @@ export function weatherState(now = Date.now()) {
         progress: Math.min(1, Math.max(0, (now - startsAt) / WEATHER_WINDOW_MS)),
     };
 }
+
+/**
+ * Dev-only: pin the sky to one id, or pass null to return to the world clock.
+ * Local to this browser session; it is never written into a save.
+ */
+export function setWeatherOverride(id) {
+    overrideId = id && BY_ID.has(id) ? id : null;
+    snapshot = weatherState();
+    listeners.forEach((listener) => listener());
+    return overrideId;
+}
+
+export const weatherOverrideId = () => overrideId;
 
 /** `m:ss` clock for countdowns. */
 export function formatClock(ms) {
@@ -341,6 +359,19 @@ export function mutationOdds(weather, mutation) {
  * Roll for a mutation under the current sky. Returns a mutation decorated with
  * its weather, or null when the sky has nothing for this roll.
  */
+function decorateMutation(weather, chosen) {
+    return {
+        ...chosen,
+        weatherId: weather.id,
+        weatherName: weather.name,
+        icon: weather.icon,
+        accent: weather.accent,
+        accent2: weather.accent2,
+        skin: weather.skin,
+        odds: mutationOdds(weather, chosen),
+    };
+}
+
 export function rollMutation(weather = weatherFor(), rng = Math.random) {
     if (!weather || rng() >= weather.mutationChance)
         return null;
@@ -354,16 +385,15 @@ export function rollMutation(weather = weatherFor(), rng = Math.random) {
             break;
         }
     }
-    return {
-        ...chosen,
-        weatherId: weather.id,
-        weatherName: weather.name,
-        icon: weather.icon,
-        accent: weather.accent,
-        accent2: weather.accent2,
-        skin: weather.skin,
-        odds: mutationOdds(weather, chosen),
-    };
+    return decorateMutation(weather, chosen);
+}
+
+/** Dev-only: the strongest mutation a sky can grant, for testing its skin. */
+export function bestMutation(weather = weatherFor()) {
+    if (!weather || !weather.mutations.length)
+        return null;
+    const chosen = weather.mutations.reduce((best, m) => (m.luck > best.luck ? m : best));
+    return decorateMutation(weather, chosen);
 }
 
 export const weatherById = (id) => BY_ID.get(id) ?? WEATHERS[0];

@@ -4,7 +4,7 @@ import { forgeTier } from './forge';
 import { applyDaily, applyNudge, applyRoll, CHARM_ROLLS, dailyReady, digitsOf, effectiveLuck, applyDevGrant, autoDelay, evolveUpgrade, canNudge, isCharged, isUpgradeAvailable, loadedDice, loadSave, questDone, QUESTS, questsNewlyDone, speedOf, storeSave, UPGRADES, } from './state';
 import { sfx } from './sfx';
 import { fmt } from './format';
-import { currentWeather, rollMutation } from './weather';
+import { bestMutation, currentWeather, rollMutation } from './weather';
 const IDLE_LIGHT = '#ff9a55';
 /** How long auto-roll lingers on a result, per tier. */
 const HOLD = [420, 620, 950, 1500, 2600, 3600, 4600, 5600, 6600, 7200, 8000, 8800];
@@ -54,6 +54,9 @@ export function useGame(mode, saveKey) {
     // Dev forge: the next roll is forged onto this tier, then the forge switches off.
     const [forcedTier, setForcedTier] = useState(null);
     const forceRef = useRef(null);
+    // Dev forge: guarantee the next natural roll catches its sky's strongest mutation.
+    const [forcedMutation, setForcedMutation] = useState(false);
+    const forceMutationRef = useRef(false);
     const saveRef = useRef(save);
     const stage = useRef({ fx: null, tilePos: () => [0.5, 0.4], shake: () => { } });
     const busyRef = useRef(false);
@@ -230,7 +233,17 @@ export function useGame(mode, saveKey) {
             setForcedTier(null);
         // The sky can lend this roll a mutation. It multiplies luck only, so the
         // digits (and therefore the leaderboard) are still honestly rolled.
-        const mutation = chosen || forcing ? null : rollMutation(currentWeather());
+        const mutationForced = !chosen && !forcing && forceMutationRef.current;
+        const mutation = chosen || forcing
+            ? null
+            : mutationForced
+                ? bestMutation(currentWeather())
+                : rollMutation(currentWeather());
+        if (!chosen && !forcing) {
+            forceMutationRef.current = false;
+            if (mutationForced)
+                setForcedMutation(false);
+        }
         const luck = effectiveLuck(s) * (mutation?.luck ?? 1);
         const res = chosen ?? (forcing
             ? forcing.n === n
@@ -571,6 +584,14 @@ export function useGame(mode, saveKey) {
             ? `NEXT ROLL LOCKED TO ${name}.`
             : `${name} IS OUT OF REACH WITH ${n} DIGITS. NEXT ROLL LANDS ON ${TIERS[r.analysis.tier].name}.`;
     }, []);
+    /** Dev-only: force the next natural roll to catch its sky's strongest mutation. */
+    const forceNextMutation = useCallback((on) => {
+        forceMutationRef.current = !!on;
+        setForcedMutation(!!on);
+        return on
+            ? 'NEXT ROLL CATCHES THE STRONGEST MUTATION.'
+            : 'MUTATION FORGE OFF.';
+    }, []);
     const claim = useCallback((qid) => {
         const s = saveRef.current;
         const q = QUESTS.find((x) => x.id === qid);
@@ -663,6 +684,8 @@ export function useGame(mode, saveKey) {
         replaceSave,
         forced: forcedTier,
         forceNext,
+        forcedMutation,
+        forceNextMutation,
         claim,
         claimDaily,
         toggleAuto,

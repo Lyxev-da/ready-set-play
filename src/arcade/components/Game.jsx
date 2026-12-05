@@ -4,6 +4,7 @@ import { sfx } from '../game/sfx';
 import { isDevAccount, modeKey, saveEnvelopeText, parseSaveEnvelope, importSaveEnvelope, } from '../game/accounts';
 import { applyDevGrant, canNudge } from '../game/state';
 import { reportBest, syncBoard } from '../game/board';
+import { setWeatherOverride } from '../game/weather';
 import { Hud, Toasts } from './Hud';
 import { Stage } from './Stage';
 import { Panel } from './Panel';
@@ -14,7 +15,11 @@ export function Game({ mode, account, onExit, }) {
     const [open, setOpen] = useState(false);
     const [notice, setNotice] = useState('');
     const [forceNote, setForceNote] = useState('');
+    const [mutationNote, setMutationNote] = useState('');
+    // The shortcut unlocks the local testing panel for any profile.
+    const [devAccess, setDevAccess] = useState(false);
     const isAdmin = isDevAccount(account);
+    const canDev = isAdmin || devAccess;
     const profileName = account?.name ?? 'GUEST';
     // Global leaderboard: reserve the name and pull the board when a session starts...
     useEffect(() => {
@@ -76,7 +81,7 @@ export function Game({ mode, account, onExit, }) {
         }
     }, [account, game, mode]);
     const adminAction = useCallback(async (kind) => {
-        if (!isAdmin)
+        if (!canDev)
             return;
         if (kind === 'reset') {
             const ok = window.confirm('Reset the active run? The whole current mode will become fresh.');
@@ -89,29 +94,65 @@ export function Game({ mode, account, onExit, }) {
         }
         game.admin(kind);
         setNotice(kind === 'claims' ? 'ALL QUESTS CLAIMED (NO COIN PAYOUT)' : 'DEV TOOL APPLIED');
-    }, [game, isAdmin]);
+    }, [game, canDev]);
     useEffect(() => {
         const onKey = (e) => {
-            if (e.key === 'Escape')
+            if (e.key === 'Escape') {
                 setOpen(false);
+                return;
+            }
+            // Ctrl+M / Cmd+M jumps straight to the developer tools.
+            if (!(e.ctrlKey || e.metaKey) || e.altKey || e.shiftKey)
+                return;
+            if (e.code !== 'KeyM' && e.key.toLowerCase() !== 'm')
+                return;
+            e.preventDefault();
+            setDevAccess(true);
+            sfx.ui();
+            setTab('admin');
+            setOpen(true);
         };
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
     }, []);
-    // Dev-only: only zzzk can forge rolls.
+    // The local testing panel is available to every profile once unlocked.
     const forceAction = useCallback(async (tier) => {
-        if (!isAdmin)
+        if (!canDev)
             return;
         sfx.ui();
         setForceNote(game.forceNext(tier));
-    }, [game, isAdmin]);
+    }, [game, canDev]);
+    const forceWeather = useCallback((id) => {
+        if (!canDev)
+            return;
+        sfx.ui();
+        setWeatherOverride(id);
+    }, [canDev]);
+    const forceMutation = useCallback((on) => {
+        if (!canDev)
+            return;
+        sfx.ui();
+        setMutationNote(game.forceNextMutation(on));
+    }, [game, canDev]);
+    const rollBest = useCallback(() => {
+        if (!canDev)
+            return;
+        sfx.ui();
+        game.rollBestNumber();
+    }, [game, canDev]);
+    const rollInfinity = useCallback(() => {
+        if (!canDev)
+            return;
+        sfx.ui();
+        game.rollInfinityNumber();
+    }, [game, canDev]);
     const { roll } = game;
     const onRoll = useCallback(() => roll.current(), [roll]);
     return (<div className="app">
       <Hud save={game.save} accountName={profileName} isAdmin={isAdmin} onGift={game.claimDaily} onMute={game.toggleMute} onMode={onExit} onSky={() => openTab('sky')}/>
       <main className="main">
         <Stage view={game.view} save={game.save} busy={game.busy} canNudge={canNudge(game.save)} api={game.stage} onRoll={onRoll} onNudge={(i) => void game.nudge(i)} onAuto={game.toggleAuto} onShop={() => openTab('shop')}/>
-        <Panel save={game.save} tab={tab} open={open} account={account} isAdmin={isAdmin} saveNotice={notice} onTab={pickTab} onClose={() => setOpen(false)} onBuy={game.buy} onEvolve={game.evolve} onClaim={game.claim} onSwitchMode={onExit} onExportSave={exportSaveFile} onImportSave={importSaveFile} onMute={game.toggleMute} onToggleFx={game.toggleFx} onAdminAction={adminAction} forced={game.forced} forceNote={forceNote} onForce={forceAction}/>
+        <Panel save={game.save} tab={tab} open={open} account={account} isAdmin={isAdmin} canDev={canDev} saveNotice={notice} onTab={pickTab} onClose={() => setOpen(false)} onBuy={game.buy} onEvolve={game.evolve} onClaim={game.claim} onSwitchMode={onExit} onExportSave={exportSaveFile} onImportSave={importSaveFile} onMute={game.toggleMute} onToggleFx={game.toggleFx} onAdminAction={adminAction} forced={game.forced} forceNote={forceNote} onForce={forceAction} forcedMutation={game.forcedMutation} mutationNote={mutationNote} onForceMutation={forceMutation} onForceWeather={forceWeather} onRollBest={rollBest} onRollInfinity={rollInfinity}/>
       </main>
       <Toasts toasts={game.toasts} onPick={onToast}/>
     </div>);

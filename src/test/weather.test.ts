@@ -1,13 +1,18 @@
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 import {
   WEATHERS,
   WEATHER_WINDOW_MS,
+  bestMutation,
+  currentWeather,
   formatClock,
   mutationOdds,
   rollMutation,
+  setWeatherOverride,
   weatherForSlot,
   weatherState,
 } from '../arcade/game/weather';
+
+afterEach(() => setWeatherOverride(null));
 
 describe('weather', () => {
   it('shifts the sky every five minutes', () => {
@@ -59,6 +64,25 @@ describe('weather', () => {
   it('does not publish a forecast', () => {
     const state = weatherState(1_765_000_000_000);
     expect(state).not.toHaveProperty('forecast');
+  });
+
+  it('lets the dev panel pin a sky for testing', () => {
+    expect(weatherState().forced).toBeNull();
+    setWeatherOverride('supernova');
+    expect(currentWeather().id).toBe('supernova');
+    const state = weatherState(1_765_000_000_000);
+    expect(state.weather.id).toBe('supernova');
+    expect(state.forced).toBe('supernova');
+    setWeatherOverride(null);
+    expect(weatherState().forced).toBeNull();
+  });
+
+  it('can pick the strongest mutation for skin testing', () => {
+    for (const weather of WEATHERS) {
+      const best = bestMutation(weather);
+      expect(best?.luck).toBe(Math.max(...weather.mutations.map((m) => m.luck)));
+      expect(best?.skin).toBe(weather.skin);
+    }
   });
 
   it('only returns mutations belonging to the current sky', () => {

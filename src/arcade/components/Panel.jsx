@@ -4,7 +4,7 @@ import { PATTERNS, TIERS } from '../game/patterns';
 import { EVOLVE_MAX, EVOLVE_NAMES, evolveIconFor, familyName, digitsOf, UPGRADE_GROUPS, QUESTS, upTierOf, upgradesFor, } from '../game/state';
 import { boardPubkey, setDevPublish, syncBoard, useBoard } from '../game/board';
 import { fmt, fmtRarity, fmtShort } from '../game/format';
-import { formatClock, useWeather, WEATHER_WINDOW_MS } from '../game/weather';
+import { formatClock, useWeather, WEATHERS, WEATHER_WINDOW_MS } from '../game/weather';
 import { MiniNumber } from './Tile';
 import { PixelIcon } from './PixelIcon';
 import { Txt } from './Txt';
@@ -15,11 +15,11 @@ const TABS = [
     { id: 'quests', label: 'QUESTS', title: 'QUESTS', icon: 'star' },
     { id: 'vault', label: 'VAULT', title: 'VAULT', icon: 'trophy' },
     { id: 'board', label: 'BOARD', title: 'LEADERBOARD', icon: 'trophy' },
-    { id: 'admin', label: 'DEV', title: 'ZZZK DEV MODE', icon: 'skull' },
+    { id: 'admin', label: 'DEV', title: 'DEV MODE', icon: 'skull' },
 ];
-export function Panel({ save, tab, open, account, isAdmin, saveNotice, onTab, onClose, onBuy, onEvolve, onClaim, onSwitchMode, onExportSave, onImportSave, onMute, onToggleFx, onAdminAction, forced, forceNote, onForce }) {
+export function Panel({ save, tab, open, account, isAdmin, canDev = isAdmin, saveNotice, onTab, onClose, onBuy, onEvolve, onClaim, onSwitchMode, onExportSave, onImportSave, onMute, onToggleFx, onAdminAction, forced, forceNote, onForce, forcedMutation, mutationNote, onForceMutation, onForceWeather, onRollBest, onRollInfinity }) {
     const hard = save.mode === 'hardcore';
-    const tabs = TABS.filter((t) => t.id !== 'admin' || isAdmin);
+    const tabs = TABS.filter((t) => t.id !== 'admin' || canDev);
     const claimable = QUESTS.filter((q) => {
         const [a, b] = q.prog(save);
         return a >= b && !save.claimed.includes(q.id);
@@ -47,6 +47,10 @@ export function Panel({ save, tab, open, account, isAdmin, saveNotice, onTab, on
                 <PixelIcon name="skull" size={2}/>
                 ZZZK DEV
               </span>)}
+            {!isAdmin && canDev && (<span className="panel-mode is-admin-badge" aria-label="Local developer tools unlocked">
+                <PixelIcon name="skull" size={2}/>
+                DEV UNLOCKED
+              </span>)}
             {!isAdmin && account && (<span className="panel-mode is-account-badge" aria-label={`Signed in as ${account.name}`}>
                 <PixelIcon name="user" size={2}/>
                 {account.name.toUpperCase()}
@@ -66,7 +70,7 @@ export function Panel({ save, tab, open, account, isAdmin, saveNotice, onTab, on
             {tab === 'quests' && <Quests save={save} onClaim={onClaim}/>}
             {tab === 'vault' && (<Vault save={save} account={account} saveNotice={saveNotice} onSwitchMode={onSwitchMode} onExportSave={onExportSave} onImportSave={onImportSave} onMute={onMute} onToggleFx={onToggleFx}/>)}
             {tab === 'board' && <Leaderboard save={save} account={account} onSwitchMode={onSwitchMode}/>}
-            {tab === 'admin' && isAdmin && (<AdminPanel save={save} account={account} onAdminAction={onAdminAction} forced={forced} forceNote={forceNote} onForce={onForce}/>)}
+            {tab === 'admin' && canDev && (<AdminPanel save={save} account={account} onAdminAction={onAdminAction} forced={forced} forceNote={forceNote} onForce={onForce} forcedMutation={forcedMutation} mutationNote={mutationNote} onForceMutation={onForceMutation} onForceWeather={onForceWeather} onRollBest={onRollBest} onRollInfinity={onRollInfinity}/>)}
           </div>
         </div>
       </aside>
@@ -540,21 +544,23 @@ function Leaderboard({ save, account, onSwitchMode }) {
     </>);
 }
 /* ---------- zzzk local developer tools ---------- */
-function AdminPanel({ save, account, forced, forceNote, onAdminAction, onForce, }) {
+function AdminPanel({ save, account, forced, forceNote, onAdminAction, onForce, forcedMutation, mutationNote, onForceMutation, onForceWeather, onRollBest, onRollInfinity, }) {
     const hard = save.mode === 'hardcore';
     const hardcoreBadge = hard ? 'HARDCORE' : 'STANDARD';
     const board = useBoard();
+    const wx = useWeather();
+    const profile = account?.name?.toUpperCase() ?? 'GUEST';
     return (<div className="admin-panel">
       <div className="admin-head">
         <PixelIcon name="skull" size={5}/>
         <div>
-          <h3>ZZZK DEV MODE</h3>
-          <p>Special access for verified developer accounts. These tools change your active save and sync it to Cloud.</p>
+          <h3>DEV MODE</h3>
+          <p>Local testing tools, unlocked with <kbd>CTRL</kbd>/<kbd>CMD</kbd>+<kbd>M</kbd>. These tools change your active save and sync it to Cloud.</p>
         </div>
       </div>
 
       <dl className="admin-readout">
-        <div><dt>PROFILE</dt><dd>ZZZK / {hardcoreBadge}</dd></div>
+        <div><dt>PROFILE</dt><dd>{profile} / {hardcoreBadge}</dd></div>
         <div><dt>LEVELS</dt><dd>{save.up.luck}/20 CLOVER</dd></div>
         <div><dt>EVOLVED</dt><dd>{Object.values(save.upTier).filter((t) => t >= EVOLVE_MAX).length}/6 MAX</dd></div>
       </dl>
@@ -579,11 +585,60 @@ function AdminPanel({ save, account, forced, forceNote, onAdminAction, onForce, 
           </p>)}
       </section>
 
+      <section className="force-panel" aria-labelledby="sky-lab-title">
+        <h4 id="sky-lab-title" className="force-title">SKY LAB</h4>
+        <p className="force-copy">
+          Pin any of the fifteen skies to inspect its canvas, icon and mutation skin. The override lasts only for this
+          browser session and is never saved.
+        </p>
+        <div className="force-grid sky-lab-grid">
+          {WEATHERS.map((w) => (<Button variant="arcade" size="arcade" key={w.id} type="button" className={`force-btn sky-lab-btn wx-${w.kind}${wx.forced === w.id ? ' is-on' : ''}`} onClick={() => onForceWeather(w.id)} aria-pressed={wx.forced === w.id} title={`${w.name} · top mutation ×${Math.max(...w.mutations.map((m) => m.luck))} luck`}>
+              <PixelIcon name={w.icon} size={2}/>
+              <span>{w.name}</span>
+            </Button>))}
+        </div>
+        <div className="force-foot">
+          <span>{wx.forced ? `FORCED: ${wx.weather.name}` : 'NATURAL WEATHER'}</span>
+          <Button variant="arcade" size="arcade" type="button" className="btn btn-sm" onClick={() => onForceWeather(null)} disabled={!wx.forced}>
+            CLEAR
+          </Button>
+        </div>
+      </section>
+
+      <section className="force-panel" aria-labelledby="mutation-lab-title">
+        <h4 id="mutation-lab-title" className="force-title">MUTATION FORGE</h4>
+        <p className="force-copy">
+          Arm the forge and your next natural roll will catch the strongest mutation its sky can give, so every pixel
+          skin can be inspected on the digits.
+        </p>
+        <div className="force-grid">
+          <Button variant="arcade" size="arcade" type="button" className={`force-btn${forcedMutation ? ' is-on' : ''}`} onClick={() => onForceMutation(!forcedMutation)} aria-pressed={forcedMutation}>
+            {forcedMutation ? 'ARMED' : 'ARM'}
+            <small>NEXT ROLL</small>
+          </Button>
+          <Button variant="arcade" size="arcade" type="button" className="force-btn" onClick={() => onForceMutation(false)} disabled={!forcedMutation}>
+            OFF
+            <small>CANCEL</small>
+          </Button>
+          <Button variant="arcade" size="arcade" type="button" className="force-btn" onClick={onRollBest}>
+            BEST
+            <small>KNOWN ROLL</small>
+          </Button>
+          <Button variant="arcade" size="arcade" type="button" className="force-btn" onClick={onRollInfinity}>
+            ∞
+            <small>INFINITY ×12</small>
+          </Button>
+        </div>
+        {mutationNote && (<p className="force-note" role="status">
+            {mutationNote}
+          </p>)}
+      </section>
+
       <ul className="settings-list admin-publish">
         <li>
           <div>
-            <b>PUBLISH DEV SCORES</b>
-            <span>Publishes this developer account on the global board. Turn off to hide its rolls from players.</span>
+            <b>PUBLISH SCORES</b>
+            <span>Publishes this profile on the global board. Turn off to hide its rolls from players.</span>
           </div>
           <Button variant="arcade" size="arcade" type="button" className={`btn btn-sm toggle${board.devPublish ? ' is-on' : ''}`} onClick={() => setDevPublish(!board.devPublish, account)} aria-pressed={board.devPublish}>
             {board.devPublish ? 'ON' : 'OFF'}
