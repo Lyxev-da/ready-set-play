@@ -110,7 +110,7 @@ function StartWeather() {
       <PixelIcon name={w.icon} size={2}/>
       <b>{w.name}</b>
       <span>{Math.round(w.mutationChance * 100)}% MUTATION</span>
-      <i>NEXT SHIFT {formatClock(wx.remainingMs)}</i>
+      <i>{wx.overridden ? 'DEV WEATHER LOCKED' : `NEXT SHIFT ${formatClock(wx.remainingMs)}`}</i>
     </p>);
 }
 function ModeCard({ info, save, made, onPick, }) {

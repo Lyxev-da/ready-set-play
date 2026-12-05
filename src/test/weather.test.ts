@@ -2,9 +2,9 @@ import { afterEach, describe, expect, it } from 'vitest';
 import {
   WEATHERS,
   WEATHER_WINDOW_MS,
-  bestMutation,
   currentWeather,
   formatClock,
+  mutationById,
   mutationOdds,
   rollMutation,
   setWeatherOverride,
@@ -66,25 +66,6 @@ describe('weather', () => {
     expect(state).not.toHaveProperty('forecast');
   });
 
-  it('lets the dev panel pin a sky for testing', () => {
-    expect(weatherState().forced).toBeNull();
-    setWeatherOverride('supernova');
-    expect(currentWeather().id).toBe('supernova');
-    const state = weatherState(1_765_000_000_000);
-    expect(state.weather.id).toBe('supernova');
-    expect(state.forced).toBe('supernova');
-    setWeatherOverride(null);
-    expect(weatherState().forced).toBeNull();
-  });
-
-  it('can pick the strongest mutation for skin testing', () => {
-    for (const weather of WEATHERS) {
-      const best = bestMutation(weather);
-      expect(best?.luck).toBe(Math.max(...weather.mutations.map((m) => m.luck)));
-      expect(best?.skin).toBe(weather.skin);
-    }
-  });
-
   it('only returns mutations belonging to the current sky', () => {
     for (const weather of WEATHERS) {
       const hit = rollMutation(weather, () => 0);
@@ -106,6 +87,25 @@ describe('weather', () => {
       const sum = weather.mutations.reduce((total, m) => total + mutationOdds(weather, m), 0);
       expect(sum).toBeCloseTo(weather.mutationChance, 10);
     }
+  });
+
+  it('locks every weather reader to the admin-selected sky until cleared', () => {
+    setWeatherOverride('supernova');
+    expect(weatherState(1_765_000_000_000).weather!.id).toBe('supernova');
+    expect(weatherState(1_765_000_000_000).overridden).toBe(true);
+    expect(currentWeather(1_765_000_000_000)!.id).toBe('supernova');
+    setWeatherOverride(null);
+    expect(weatherState(1_765_000_000_000).overridden).toBe(false);
+    expect(currentWeather(1_765_000_000_000)!.id).toBe(weatherForSlot(weatherState(1_765_000_000_000).slot)!.id);
+  });
+
+  it('resolves the exact admin-selected mutation with its full luck multiplier', () => {
+    const weather = WEATHERS.find((w) => w.id === 'supernova')!;
+    const mutation = mutationById(weather, 'bigbang');
+    expect(mutation?.name).toBe('BIG BANG');
+    expect(mutation?.luck).toBe(20);
+    expect(mutation?.weatherId).toBe('supernova');
+    expect(mutationById(weather, 'redeclipse')).toBeNull();
   });
 
   it('formats countdowns as m:ss', () => {

@@ -62,7 +62,7 @@ export function WeatherLayer({ announce = false, className = '' }) {
         const id = window.setTimeout(() => setShift(null), 3800);
         return () => window.clearTimeout(id);
         // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [announce, slot]);
+    }, [announce, slot, weather.id]);
 
     return (<>
       <canvas ref={canvas} className={`weather-canvas${className ? ` ${className}` : ''}`} aria-hidden="true"/>

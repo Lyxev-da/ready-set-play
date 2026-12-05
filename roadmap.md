@@ -3,4 +3,5 @@
 - [x] Verify both modes, rolling, panels, and device-local saved progress on desktop and mobile.
 - [x] Finish and verify the best-number button.
 - [x] Add an infinity-number button and verify its saved result in the local leaderboard.
+- [x] Add admin weather selection and a one-roll mutation override, then verify them in a live run.
 - [ ] Verify worldwide infinity publishing; requires a player profile and reachable public relays. Older game versions do not recognize infinity records.

@@ -277,10 +277,6 @@ export const WEATHERS = [
 const TOTAL_WEIGHT = WEATHERS.reduce((sum, w) => sum + w.weight, 0);
 const BY_ID = new Map(WEATHERS.map((w) => [w.id, w]));
 
-/** Local dev override: when set, every player-facing sky reads this instead. */
-let overrideId = null;
-const forcedWeather = () => (overrideId ? BY_ID.get(overrideId) ?? null : null);
-
 const mix = (a) => {
     let h = Math.imul(a ^ 0x9e3779b9, 0x85ebca6b);
     h = Math.imul(h ^ (h >>> 13), 0xc2b2ae35);
@@ -310,7 +306,7 @@ export function weatherForSlot(slot) {
 }
 
 export const slotOf = (now = Date.now()) => Math.floor(now / WEATHER_WINDOW_MS);
-export const weatherFor = (now = Date.now()) => forcedWeather() ?? weatherForSlot(slotOf(now));
+export const weatherFor = (now = Date.now()) => weatherForSlot(slotOf(now));
 
 /** Everything the UI needs for the current sky, refreshed once a second. */
 export function weatherState(now = Date.now()) {
@@ -320,8 +316,8 @@ export function weatherState(now = Date.now()) {
     return {
         now,
         slot,
-        weather: forcedWeather() ?? weatherForSlot(slot),
-        forced: overrideId,
+        weather: overrideWeatherId ? weatherById(overrideWeatherId) : weatherForSlot(slot),
+        overridden: overrideWeatherId !== null,
         startsAt,
         endsAt,
         remainingMs: Math.max(0, endsAt - now),
@@ -329,19 +325,6 @@ export function weatherState(now = Date.now()) {
         progress: Math.min(1, Math.max(0, (now - startsAt) / WEATHER_WINDOW_MS)),
     };
 }
-
-/**
- * Dev-only: pin the sky to one id, or pass null to return to the world clock.
- * Local to this browser session; it is never written into a save.
- */
-export function setWeatherOverride(id) {
-    overrideId = id && BY_ID.has(id) ? id : null;
-    snapshot = weatherState();
-    listeners.forEach((listener) => listener());
-    return overrideId;
-}
-
-export const weatherOverrideId = () => overrideId;
 
 /** `m:ss` clock for countdowns. */
 export function formatClock(ms) {
@@ -385,14 +368,14 @@ export function rollMutation(weather = weatherFor(), rng = Math.random) {
             break;
         }
     }
-    return decorateMutation(weather, chosen);
+    return mutationById(weather, chosen.id);
 }
 
-/** Dev-only: the strongest mutation a sky can grant, for testing its skin. */
-export function bestMutation(weather = weatherFor()) {
-    if (!weather || !weather.mutations.length)
+/** Resolve one exact mutation for the admin panel's one-roll override. */
+export function mutationById(weather, id) {
+    const chosen = weather?.mutations.find((m) => m.id === id);
+    if (!weather || !chosen)
         return null;
-    const chosen = weather.mutations.reduce((best, m) => (m.luck > best.luck ? m : best));
     return decorateMutation(weather, chosen);
 }
 
@@ -402,7 +385,19 @@ export const weatherById = (id) => BY_ID.get(id) ?? WEATHERS[0];
 
 let snapshot = null;
 let timer = 0;
+let overrideWeatherId = null;
 const listeners = new Set();
+
+/**
+ * Admin-only weather lock. Null returns every screen and roll to the world clock.
+ * @param {string | null} [id]
+ */
+export function setWeatherOverride(id = null) {
+    overrideWeatherId = id && BY_ID.has(id) ? id : null;
+    snapshot = weatherState();
+    listeners.forEach((listener) => listener());
+    return snapshot.weather;
+}
 
 const getSnapshot = () => {
     if (!snapshot)
@@ -437,4 +432,4 @@ function subscribe(listener) {
 export const useWeather = () => useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 
 /** Fresh sky for the roll pipeline (not the React cache). */
-export const currentWeather = (now = Date.now()) => weatherFor(now);
+export const currentWeather = (now = Date.now()) => overrideWeatherId ? weatherById(overrideWeatherId) : weatherFor(now);

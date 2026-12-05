@@ -3017,6 +3017,43 @@ button {
 
 /* ---------- zzzk: forced rarity picker ---------- */
 
+.admin-field {
+  display: grid;
+  grid-template-columns: minmax(110px, 0.7fr) minmax(0, 1.3fr);
+  align-items: center;
+  gap: 8px;
+  color: var(--pixel-palette-110);
+  font-size: 11px;
+}
+
+.admin-field select {
+  min-width: 0;
+  min-height: 38px;
+  padding: 6px 8px;
+  border: 0;
+  border-radius: 0;
+  background: var(--pixel-palette-114);
+  color: var(--pixel-palette-113);
+  font-family: var(--fd);
+  font-size: 17px;
+  letter-spacing: 0;
+  box-shadow: inset 2px 2px 0 var(--pixel-palette-115), inset -2px -2px 0 var(--pixel-palette-116), 0 0 0 2px var(--pixel-palette-112);
+}
+
+.admin-mutation-preview {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px;
+  background: var(--pixel-palette-108);
+  color: var(--pixel-palette-113);
+  box-shadow: 0 0 0 2px var(--pixel-palette-112);
+}
+
+.admin-mutation-preview b { font-family: var(--fd); font-size: 19px; font-weight: 400; letter-spacing: 0; }
+.admin-mutation-preview span { margin-left: auto; color: var(--pixel-palette-099); font-size: 12px; }
+.admin-weather-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+
 .force-panel {
   display: flex;
   flex-direction: column;
@@ -3103,43 +3140,6 @@ button {
   outline-offset: 2px;
 }
 
-/* Dev-only: every sky and mutation skin can be pinned for testing. */
-.sky-lab-grid {
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-}
-
-.sky-lab-btn {
-  min-height: 54px;
-  gap: 4px;
-  background-color: var(--pit);
-  background-image: none;
-  color: var(--wx2);
-  text-shadow: 2px 2px 0 #090711;
-  box-shadow:
-    inset 0 0 0 2px var(--wx),
-    0 0 0 2px var(--pixel-palette-061),
-    0 0 14px -4px var(--wx);
-}
-
-.sky-lab-btn .pixel-icon {
-  width: 24px;
-  height: 24px;
-  filter: drop-shadow(0 0 4px var(--wx));
-}
-
-.sky-lab-btn span {
-  font-family: var(--fb);
-  font-size: 10px;
-  line-height: 1.1;
-  letter-spacing: 0.04em;
-  text-align: center;
-}
-
-.sky-lab-btn.is-on {
-  outline-color: var(--wx2);
-  filter: brightness(1.25);
-}
-
 .admin-head kbd {
   padding: 1px 4px;
   background: var(--pit);
@@ -3148,10 +3148,6 @@ button {
   font-family: var(--fb);
   font-size: 10px;
   letter-spacing: 0.06em;
-}
-
-@media (max-width: 560px) {
-  .sky-lab-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
 }
 
 .force-foot {

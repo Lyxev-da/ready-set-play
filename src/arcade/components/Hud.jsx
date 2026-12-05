@@ -55,9 +55,10 @@ export function Hud({ save, accountName, isAdmin, onGift, onMute, onMode, onSky 
 function WeatherChip({ onOpen }) {
     const wx = useWeather();
     const w = wx.weather;
-    const clock = formatClock(wx.remainingMs);
+    const clock = wx.overridden ? 'DEV' : formatClock(wx.remainingMs);
     const chance = Math.round(w.mutationChance * 100);
-    return (<Button variant="arcade" size="arcade" type="button" className={`btn btn-sm weather-chip wx-${w.kind}${wx.remainingMs <= 60_000 ? ' is-soon' : ''}`} onClick={onOpen} title={`${w.name} · ${chance}% mutation chance · shifts in ${clock}`} aria-label={`Weather: ${w.name}. ${chance}% mutation chance. Shifts in ${clock}. Open the sky panel.`}>
+    const timing = wx.overridden ? 'locked by the admin panel' : `shifts in ${clock}`;
+    return (<Button variant="arcade" size="arcade" type="button" className={`btn btn-sm weather-chip wx-${w.kind}${!wx.overridden && wx.remainingMs <= 60_000 ? ' is-soon' : ''}`} onClick={onOpen} title={`${w.name} · ${chance}% mutation chance · ${timing}`} aria-label={`Weather: ${w.name}. ${chance}% mutation chance. ${timing}. Open the sky panel.`}>
       <PixelIcon name={w.icon} size={2}/>
       <span className="weather-chip-name">{w.name}</span>
       <b className="weather-chip-time">{clock}</b>

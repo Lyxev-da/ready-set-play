@@ -4,7 +4,7 @@ import { PATTERNS, TIERS } from '../game/patterns';
 import { EVOLVE_MAX, EVOLVE_NAMES, evolveIconFor, familyName, digitsOf, UPGRADE_GROUPS, QUESTS, upTierOf, upgradesFor, } from '../game/state';
 import { boardPubkey, setDevPublish, syncBoard, useBoard } from '../game/board';
 import { fmt, fmtRarity, fmtShort } from '../game/format';
-import { formatClock, useWeather, WEATHERS, WEATHER_WINDOW_MS } from '../game/weather';
+import { formatClock, setWeatherOverride, useWeather, WEATHERS, WEATHER_WINDOW_MS } from '../game/weather';
 import { MiniNumber } from './Tile';
 import { PixelIcon } from './PixelIcon';
 import { Txt } from './Txt';
@@ -17,7 +17,7 @@ const TABS = [
     { id: 'board', label: 'BOARD', title: 'LEADERBOARD', icon: 'trophy' },
     { id: 'admin', label: 'DEV', title: 'DEV MODE', icon: 'skull' },
 ];
-export function Panel({ save, tab, open, account, isAdmin, canDev = isAdmin, saveNotice, onTab, onClose, onBuy, onEvolve, onClaim, onSwitchMode, onExportSave, onImportSave, onMute, onToggleFx, onAdminAction, forced, forceNote, onForce, forcedMutation, mutationNote, onForceMutation, onForceWeather, onRollBest, onRollInfinity }) {
+export function Panel({ save, tab, open, account, isAdmin, canDev = isAdmin, saveNotice, onTab, onClose, onBuy, onEvolve, onClaim, onSwitchMode, onExportSave, onImportSave, onMute, onToggleFx, onAdminAction, forced, forceNote, onForce, forcedMutation, mutationNote, onForceMutation, onRollBest, onRollInfinity }) {
     const hard = save.mode === 'hardcore';
     const tabs = TABS.filter((t) => t.id !== 'admin' || canDev);
     const claimable = QUESTS.filter((q) => {
@@ -70,7 +70,7 @@ export function Panel({ save, tab, open, account, isAdmin, canDev = isAdmin, sav
             {tab === 'quests' && <Quests save={save} onClaim={onClaim}/>}
             {tab === 'vault' && (<Vault save={save} account={account} saveNotice={saveNotice} onSwitchMode={onSwitchMode} onExportSave={onExportSave} onImportSave={onImportSave} onMute={onMute} onToggleFx={onToggleFx}/>)}
             {tab === 'board' && <Leaderboard save={save} account={account} onSwitchMode={onSwitchMode}/>}
-            {tab === 'admin' && canDev && (<AdminPanel save={save} account={account} onAdminAction={onAdminAction} forced={forced} forceNote={forceNote} onForce={onForce} forcedMutation={forcedMutation} mutationNote={mutationNote} onForceMutation={onForceMutation} onForceWeather={onForceWeather} onRollBest={onRollBest} onRollInfinity={onRollInfinity}/>)}
+            {tab === 'admin' && canDev && (<AdminPanel save={save} account={account} onAdminAction={onAdminAction} forced={forced} forceNote={forceNote} onForce={onForce} forcedMutation={forcedMutation} mutationNote={mutationNote} onForceMutation={onForceMutation} onRollBest={onRollBest} onRollInfinity={onRollInfinity}/>)}
           </div>
         </div>
       </aside>
@@ -166,8 +166,8 @@ function Sky() {
           <h3>{w.name}</h3>
           <p className="sky-desc">{w.desc}</p>
           <div className="sky-clock">
-            <span>NEXT SHIFT</span>
-            <b>{formatClock(wx.remainingMs)}</b>
+            <span>{wx.overridden ? 'DEV WEATHER' : 'NEXT SHIFT'}</span>
+            <b>{wx.overridden ? 'LOCKED' : formatClock(wx.remainingMs)}</b>
             <i className="sky-bar" aria-hidden="true">
               <i style={{ width: `${Math.round(wx.progress * 100)}%` }}/>
             </i>
@@ -544,12 +544,21 @@ function Leaderboard({ save, account, onSwitchMode }) {
     </>);
 }
 /* ---------- zzzk local developer tools ---------- */
-function AdminPanel({ save, account, forced, forceNote, onAdminAction, onForce, forcedMutation, mutationNote, onForceMutation, onForceWeather, onRollBest, onRollInfinity, }) {
+function AdminPanel({ save, account, forced, forceNote, onAdminAction, onForce, forcedMutation, mutationNote, onForceMutation, onRollBest, onRollInfinity, }) {
     const hard = save.mode === 'hardcore';
     const hardcoreBadge = hard ? 'HARDCORE' : 'STANDARD';
     const board = useBoard();
     const wx = useWeather();
     const profile = account?.name?.toUpperCase() ?? 'GUEST';
+    const weather = wx.weather;
+    const [mutationId, setMutationId] = useState(weather.mutations[0]?.id ?? '');
+    const selectedMutation = weather.mutations.some((m) => m.id === mutationId) ? mutationId : weather.mutations[0]?.id ?? '';
+    const selected = weather.mutations.find((m) => m.id === selectedMutation);
+    const chooseWeather = (id) => {
+        setWeatherOverride(id);
+        setMutationId('');
+        onForceMutation(null);
+    };
     return (<div className="admin-panel">
       <div className="admin-head">
         <PixelIcon name="skull" size={5}/>
@@ -564,6 +573,43 @@ function AdminPanel({ save, account, forced, forceNote, onAdminAction, onForce, 
         <div><dt>LEVELS</dt><dd>{save.up.luck}/20 CLOVER</dd></div>
         <div><dt>EVOLVED</dt><dd>{Object.values(save.upTier).filter((t) => t >= EVOLVE_MAX).length}/6 MAX</dd></div>
       </dl>
+
+      <section className="force-panel admin-weather-panel" aria-labelledby="admin-weather-title">
+        <h4 id="admin-weather-title" className="force-title">WEATHER & NEXT MUTATION</h4>
+        <p className="force-copy">Lock the sky for testing, then arm one exact mutation. The mutation is used once; the weather stays locked until you restore natural weather.</p>
+        <label className="admin-field">
+          <span>WEATHER</span>
+          <select aria-label="Admin weather" value={weather.id} onChange={(e) => chooseWeather(e.target.value)}>
+            {WEATHERS.map((w) => <option key={w.id} value={w.id}>{w.name}</option>)}
+          </select>
+        </label>
+        <label className="admin-field">
+          <span>NEXT ROLL MUTATION</span>
+          <select aria-label="Admin next roll mutation" value={selectedMutation} onChange={(e) => setMutationId(e.target.value)}>
+            {weather.mutations.map((m) => <option key={m.id} value={m.id}>{m.name} · ×{m.luck} LUCK</option>)}
+          </select>
+        </label>
+        {selected && <p className={`admin-mutation-preview wx-${weather.kind}`}>
+          <PixelIcon name={weather.icon} size={2}/>
+          <b>{selected.name}</b>
+          <span>×{selected.luck} LUCK</span>
+        </p>}
+        <div className="admin-weather-actions">
+          <Button variant="arcade" size="arcade" type="button" className="btn btn-sm btn-gold" onClick={() => onForceMutation(weather.id, selectedMutation)} disabled={!selected}>
+            ARM NEXT ROLL
+          </Button>
+          <Button variant="arcade" size="arcade" type="button" className="btn btn-sm" onClick={() => chooseWeather(null)} disabled={!wx.overridden}>
+            NATURAL WEATHER
+          </Button>
+        </div>
+        <div className="force-foot">
+          <span>{forcedMutation ? `ARMED: ${forcedMutation.name}` : 'NEXT ROLL: NATURAL MUTATION'}</span>
+          <Button variant="arcade" size="arcade" type="button" className="btn btn-sm" onClick={() => onForceMutation(null)} disabled={!forcedMutation}>
+            CLEAR
+          </Button>
+        </div>
+        {mutationNote && <p className="force-note" role="status">{mutationNote}</p>}
+      </section>
 
       <section className="force-panel" aria-labelledby="force-title">
         <h4 id="force-title" className="force-title">FORCE NEXT RARITY</h4>
@@ -585,41 +631,10 @@ function AdminPanel({ save, account, forced, forceNote, onAdminAction, onForce, 
           </p>)}
       </section>
 
-      <section className="force-panel" aria-labelledby="sky-lab-title">
-        <h4 id="sky-lab-title" className="force-title">SKY LAB</h4>
-        <p className="force-copy">
-          Pin any of the fifteen skies to inspect its canvas, icon and mutation skin. The override lasts only for this
-          browser session and is never saved.
-        </p>
-        <div className="force-grid sky-lab-grid">
-          {WEATHERS.map((w) => (<Button variant="arcade" size="arcade" key={w.id} type="button" className={`force-btn sky-lab-btn wx-${w.kind}${wx.forced === w.id ? ' is-on' : ''}`} onClick={() => onForceWeather(w.id)} aria-pressed={wx.forced === w.id} title={`${w.name} · top mutation ×${Math.max(...w.mutations.map((m) => m.luck))} luck`}>
-              <PixelIcon name={w.icon} size={2}/>
-              <span>{w.name}</span>
-            </Button>))}
-        </div>
-        <div className="force-foot">
-          <span>{wx.forced ? `FORCED: ${wx.weather.name}` : 'NATURAL WEATHER'}</span>
-          <Button variant="arcade" size="arcade" type="button" className="btn btn-sm" onClick={() => onForceWeather(null)} disabled={!wx.forced}>
-            CLEAR
-          </Button>
-        </div>
-      </section>
-
-      <section className="force-panel" aria-labelledby="mutation-lab-title">
-        <h4 id="mutation-lab-title" className="force-title">MUTATION FORGE</h4>
-        <p className="force-copy">
-          Arm the forge and your next natural roll will catch the strongest mutation its sky can give, so every pixel
-          skin can be inspected on the digits.
-        </p>
+      <section className="force-panel" aria-labelledby="test-roll-title">
+        <h4 id="test-roll-title" className="force-title">TEST ROLLS</h4>
+        <p className="force-copy">Jump straight to the showcase numbers so earlier updates can be checked without grinding.</p>
         <div className="force-grid">
-          <Button variant="arcade" size="arcade" type="button" className={`force-btn${forcedMutation ? ' is-on' : ''}`} onClick={() => onForceMutation(!forcedMutation)} aria-pressed={forcedMutation}>
-            {forcedMutation ? 'ARMED' : 'ARM'}
-            <small>NEXT ROLL</small>
-          </Button>
-          <Button variant="arcade" size="arcade" type="button" className="force-btn" onClick={() => onForceMutation(false)} disabled={!forcedMutation}>
-            OFF
-            <small>CANCEL</small>
-          </Button>
           <Button variant="arcade" size="arcade" type="button" className="force-btn" onClick={onRollBest}>
             BEST
             <small>KNOWN ROLL</small>
@@ -629,9 +644,6 @@ function AdminPanel({ save, account, forced, forceNote, onAdminAction, onForce, 
             <small>INFINITY ×12</small>
           </Button>
         </div>
-        {mutationNote && (<p className="force-note" role="status">
-            {mutationNote}
-          </p>)}
       </section>
 
       <ul className="settings-list admin-publish">

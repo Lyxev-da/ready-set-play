@@ -4,7 +4,6 @@ import { sfx } from '../game/sfx';
 import { isDevAccount, modeKey, saveEnvelopeText, parseSaveEnvelope, importSaveEnvelope, } from '../game/accounts';
 import { applyDevGrant, canNudge } from '../game/state';
 import { reportBest, syncBoard } from '../game/board';
-import { setWeatherOverride } from '../game/weather';
 import { Hud, Toasts } from './Hud';
 import { Stage } from './Stage';
 import { Panel } from './Panel';
@@ -122,17 +121,11 @@ export function Game({ mode, account, onExit, }) {
         sfx.ui();
         setForceNote(game.forceNext(tier));
     }, [game, canDev]);
-    const forceWeather = useCallback((id) => {
+    const mutationAction = useCallback((weatherId, mutationId) => {
         if (!canDev)
             return;
         sfx.ui();
-        setWeatherOverride(id);
-    }, [canDev]);
-    const forceMutation = useCallback((on) => {
-        if (!canDev)
-            return;
-        sfx.ui();
-        setMutationNote(game.forceNextMutation(on));
+        setMutationNote(game.forceNextMutation(weatherId, mutationId));
     }, [game, canDev]);
     const rollBest = useCallback(() => {
         if (!canDev)
@@ -152,7 +145,7 @@ export function Game({ mode, account, onExit, }) {
       <Hud save={game.save} accountName={profileName} isAdmin={isAdmin} onGift={game.claimDaily} onMute={game.toggleMute} onMode={onExit} onSky={() => openTab('sky')}/>
       <main className="main">
         <Stage view={game.view} save={game.save} busy={game.busy} canNudge={canNudge(game.save)} api={game.stage} onRoll={onRoll} onNudge={(i) => void game.nudge(i)} onAuto={game.toggleAuto} onShop={() => openTab('shop')}/>
-        <Panel save={game.save} tab={tab} open={open} account={account} isAdmin={isAdmin} canDev={canDev} saveNotice={notice} onTab={pickTab} onClose={() => setOpen(false)} onBuy={game.buy} onEvolve={game.evolve} onClaim={game.claim} onSwitchMode={onExit} onExportSave={exportSaveFile} onImportSave={importSaveFile} onMute={game.toggleMute} onToggleFx={game.toggleFx} onAdminAction={adminAction} forced={game.forced} forceNote={forceNote} onForce={forceAction} forcedMutation={game.forcedMutation} mutationNote={mutationNote} onForceMutation={forceMutation} onForceWeather={forceWeather} onRollBest={rollBest} onRollInfinity={rollInfinity}/>
+        <Panel save={game.save} tab={tab} open={open} account={account} isAdmin={isAdmin} canDev={canDev} saveNotice={notice} onTab={pickTab} onClose={() => setOpen(false)} onBuy={game.buy} onEvolve={game.evolve} onClaim={game.claim} onSwitchMode={onExit} onExportSave={exportSaveFile} onImportSave={importSaveFile} onMute={game.toggleMute} onToggleFx={game.toggleFx} onAdminAction={adminAction} forced={game.forced} forceNote={forceNote} onForce={forceAction} forcedMutation={game.forcedMutation} mutationNote={mutationNote} onForceMutation={mutationAction} onRollBest={rollBest} onRollInfinity={rollInfinity}/>
       </main>
       <Toasts toasts={game.toasts} onPick={onToast}/>
     </div>);
