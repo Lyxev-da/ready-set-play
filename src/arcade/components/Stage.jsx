@@ -159,7 +159,7 @@ export function Stage({ view, save, busy, canNudge, api, onRoll, onNudge, onAuto
           <Banner view={view}/>
 
           <div className="tray-wrap">
-            <div ref={tray} className={`tray tense-${view.tension}${dark ? ' tremble' : ''}${nudgeable ? ' is-nudgeable' : ''}`} role="img" aria-label={view.phase === 'idle'
+            <div ref={tray} className={`tray tense-${view.tension}${dark ? ' tremble' : ''}${nudgeable ? ' is-nudgeable' : ''}${view.mutation ? ` mut-${view.mutation.skin}` : ''}`} role="img" aria-label={view.phase === 'idle'
             ? 'No number rolled yet'
             : done
                 ? `Number ${view.digits.join(' ')}`
@@ -169,7 +169,7 @@ export function Stage({ view, save, busy, canNudge, api, onRoll, onNudge, onAuto
             const flipping = view.nudgeIdx === i;
             const locked = !idle && !flipping && (view.phase !== 'spin' || i < view.locked);
             const ch = idle ? '?' : locked ? String(d) : String((i * 7 + tick * (3 + (i % 3))) % 10);
-            return (<Tile key={i} ch={ch} mat={locked || flipping ? view.mats[i] ?? -1 : -1} animKey={view.id * 1000 + view.ak[i]} anim={view.acls[i]} live={view.live.includes(i)} flipping={flipping} nudge={!locked && !idle && (tick + i) % 2 === 0} onNudge={nudgeable && !flipping ? () => onNudge(i) : undefined} label={`Nudge digit ${i + 1} of ${n}`}/>);
+            return (<Tile key={i} ch={ch} mat={locked || flipping ? view.mats[i] ?? -1 : -1} animKey={view.id * 1000 + view.ak[i]} anim={view.acls[i]} live={view.live.includes(i)} flipping={flipping} skin={locked || flipping ? view.mutation?.skin : null} nudge={!locked && !idle && (tick + i) % 2 === 0} onNudge={nudgeable && !flipping ? () => onNudge(i) : undefined} label={`Nudge digit ${i + 1} of ${n}`}/>);
         })}
             </div>
             {nudgeable && (<p className="nudge-hint" key={`hint-${view.id}-${save.tickets}`}>

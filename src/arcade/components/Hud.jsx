@@ -57,7 +57,7 @@ function WeatherChip({ onOpen }) {
     const w = wx.weather;
     const clock = formatClock(wx.remainingMs);
     const chance = Math.round(w.mutationChance * 100);
-    return (<Button variant="arcade" size="arcade" type="button" className={`btn btn-sm weather-chip wx-${w.kind}${wx.remainingMs <= 60_000 ? ' is-soon' : ''}`} onClick={onOpen} title={`${w.name} · ${chance}% mutation chance · shifts in ${clock}`} aria-label={`Weather: ${w.name}. ${chance}% mutation chance. Shifts in ${clock}. Open the sky forecast.`}>
+    return (<Button variant="arcade" size="arcade" type="button" className={`btn btn-sm weather-chip wx-${w.kind}${wx.remainingMs <= 60_000 ? ' is-soon' : ''}`} onClick={onOpen} title={`${w.name} · ${chance}% mutation chance · shifts in ${clock}`} aria-label={`Weather: ${w.name}. ${chance}% mutation chance. Shifts in ${clock}. Open the sky panel.`}>
       <PixelIcon name={w.icon} size={2}/>
       <span className="weather-chip-name">{w.name}</span>
       <b className="weather-chip-time">{clock}</b>

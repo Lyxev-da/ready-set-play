@@ -199,21 +199,10 @@ function Sky() {
         })}
       </ul>
 
-      <h3 className="sec-title">
-        FORECAST <span>3 SHIFTS</span>
-      </h3>
-      <ul className="sky-forecast">
-        {wx.forecast.map((f, i) => (<li key={f.slot} className={`sky-next wx-${f.weather.kind}`}>
-            <span className="sky-next-tag">{i === 0 ? 'NEXT' : `+${i + 1}`}</span>
-            <PixelIcon name={f.weather.icon} size={3}/>
-            <b>{f.weather.name}</b>
-            <small>IN {formatClock(f.startsAt - wx.now)}</small>
-          </li>))}
-      </ul>
-
       <p className="sky-note">
         Skies run on a {Math.round(WEATHER_WINDOW_MS / 60000)}-minute world clock shared by every player.
-        Mutations change how many numbers a roll draws from — never how a finished number is scored.
+        Calm skies arrive often and lend small multipliers; the strongest skies are almost never seen.
+        A mutation multiplies the luck behind a roll and paints its digits in that sky's colours.
       </p>
     </>);
 }

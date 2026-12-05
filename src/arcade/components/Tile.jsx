@@ -6,7 +6,7 @@ import { analyze, finalMats, toDigits } from '../game/patterns';
  * One digit block: a procedural 16×20 pixel texture with a 5×7 bitmap digit
  * on top. Size comes from the --px custom property (one texel).
  */
-export function Tile({ ch, mat, animKey = 0, anim = '', live = false, nudge = false, onNudge, flipping = false, label, }) {
+export function Tile({ ch, mat, animKey = 0, anim = '', live = false, nudge = false, onNudge, flipping = false, label, skin = null, }) {
     const d = GLYPHS[ch] ?? GLYPHS['?'];
     const cls = [
         'tile',
@@ -16,6 +16,7 @@ export function Tile({ ch, mat, animKey = 0, anim = '', live = false, nudge = fa
         flipping ? 'is-flipping' : '',
         onNudge ? 'is-nudgeable' : '',
         mat >= 3 ? 'shiny' : '',
+        skin ? `mut-${skin}` : '',
     ]
         .filter(Boolean)
         .join(' ');
@@ -25,6 +26,7 @@ export function Tile({ ch, mat, animKey = 0, anim = '', live = false, nudge = fa
         <path className="g-sh" d={d} transform="translate(0.5 0.5)"/>
         <path className="g-ink" d={d}/>
       </svg>
+      {skin ? <i className="tile-skin" aria-hidden="true"/> : null}
     </>);
     return (<div className="tile-slot">
       {onNudge ? (<Button variant="arcade" size="arcade" key={animKey} type="button" className={cls} onClick={onNudge} aria-label={label ?? 'Nudge this digit'} disabled={flipping}>

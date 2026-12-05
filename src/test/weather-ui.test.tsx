@@ -22,7 +22,7 @@ describe('weather UI', () => {
     expect(screen.getByRole('button', { name: /Weather:/ })).not.toBeNull();
   });
 
-  it('shows the current mutations and forecast in the SKY tab', () => {
+  it('shows the current mutations and no forecast in the SKY tab', () => {
     const save = fresh('normal');
     render(
       <Panel
@@ -50,7 +50,7 @@ describe('weather UI', () => {
     );
     expect(screen.getByText('CURRENT SKY')).not.toBeNull();
     expect(screen.getByText(/MUTATIONS/)).not.toBeNull();
-    expect(screen.getByText(/FORECAST/)).not.toBeNull();
+    expect(screen.queryByText(/FORECAST/)).toBeNull();
     expect(screen.getByText(/% MUTATION CHANCE\./)).not.toBeNull();
   });
 });

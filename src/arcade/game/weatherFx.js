@@ -22,6 +22,14 @@ const PAINT = {
     fog: 'paintFog',
     aurora: 'paintAurora',
     sand: 'paintSand',
+    hail: 'paintHail',
+    tornado: 'paintTornado',
+    meteor: 'paintMeteor',
+    prism: 'paintPrism',
+    volcano: 'paintVolcano',
+    solar: 'paintSolar',
+    bloodmoon: 'paintBloodmoon',
+    supernova: 'paintSupernova',
 };
 
 export class WeatherFx {
@@ -47,6 +55,20 @@ export class WeatherFx {
     swirls = [];
     heat = [];
     splashes = [];
+    hail = [];
+    funnel = [];
+    tornado = null;
+    meteors = [];
+    meteorTimer = 1;
+    cinders = [];
+    smoke = [];
+    eruptTimer = 2;
+    rays = [];
+    solarPulse = 0;
+    moons = [];
+    shocks = [];
+    burstTimer = 1;
+    core = 0;
     bolt = null;
     boltTimer = 2;
     flash = 0;
@@ -112,6 +134,20 @@ export class WeatherFx {
         this.swirls = [];
         this.heat = [];
         this.splashes = [];
+        this.hail = [];
+        this.funnel = [];
+        this.tornado = null;
+        this.meteors = [];
+        this.meteorTimer = rand(0.4, 1.4);
+        this.cinders = [];
+        this.smoke = [];
+        this.eruptTimer = rand(1.6, 4);
+        this.rays = [];
+        this.solarPulse = 0;
+        this.moons = [];
+        this.shocks = [];
+        this.burstTimer = rand(0.8, 1.8);
+        this.core = 0;
         this.bolt = null;
         this.flash = 0;
         this.boltTimer = rand(1.4, 4);
@@ -138,6 +174,30 @@ export class WeatherFx {
                 break;
             case 'sand':
                 this.initSand(density(90, 50, 240));
+                break;
+            case 'hail':
+                this.initHail(density(110, 60, 260));
+                break;
+            case 'tornado':
+                this.initTornado(density(90, 50, 230));
+                break;
+            case 'meteor':
+                this.initMeteor(density(70, 40, 180));
+                break;
+            case 'prism':
+                this.initPrism(density(80, 45, 210));
+                break;
+            case 'volcano':
+                this.initVolcano(density(90, 50, 230));
+                break;
+            case 'solar':
+                this.initSolar(density(70, 40, 180));
+                break;
+            case 'bloodmoon':
+                this.initBloodmoon(density(70, 40, 190));
+                break;
+            case 'supernova':
+                this.initSupernova(density(100, 55, 250));
                 break;
             case 'clear':
             default:
@@ -278,6 +338,176 @@ export class WeatherFx {
         }
         for (let i = 0; i < 3; i++) {
             this.heat.push({ y: rand(0.35, 0.9), amp: rand(1, 4), sp: rand(0.8, 2), p: rand(0, TAU) });
+        }
+    }
+
+    initHail(n) {
+        for (let i = 0; i < n; i++) {
+            this.hail.push({
+                x: Math.random() * this.w,
+                y: rand(-this.h, this.h),
+                v: rand(130, 290),
+                sw: rand(-14, 14),
+                r: Math.random() < 0.26 ? 2 : 1,
+                a: rand(0.4, 0.95),
+                c: Math.random() < 0.35 ? '#ffffff' : '#bfeaff',
+            });
+        }
+        this.initRain(Math.max(14, Math.round(n * 0.32)), 0.2);
+    }
+
+    initTornado(n) {
+        this.tornado = {
+            cx: rand(this.w * 0.32, this.w * 0.68),
+            sway: rand(this.w * 0.03, this.w * 0.08),
+            sp: rand(0.25, 0.6),
+            p: rand(0, TAU),
+        };
+        const colors = ['#3c3f52', '#515469', '#7d8198', '#8a45d8', '#c9c0ae'];
+        for (let i = 0; i < n; i++) {
+            this.funnel.push({
+                u: Math.random(),
+                a: rand(0, TAU),
+                sp: rand(2.6, 7.5),
+                s: Math.random() < 0.22 ? 2 : 1,
+                al: rand(0.2, 0.7),
+                c: colors[(Math.random() * colors.length) | 0],
+            });
+        }
+    }
+
+    initMeteor(n) {
+        for (let i = 0; i < n; i++) {
+            this.stars.push({
+                x: Math.random() * this.w,
+                y: rand(0, this.h * 0.8),
+                s: rand(0.4, 1.7),
+                p: rand(0, TAU),
+                a: rand(0.2, 0.8),
+                r: Math.random() < 0.13 ? 2 : 1,
+                c: Math.random() < 0.3 ? '#ffd04a' : '#ffffff',
+            });
+        }
+    }
+
+    initPrism(n) {
+        const cols = ['#ff5fd2', '#ff9a55', '#ffd04a', '#58cf7f', '#49bcd1', '#58a0f7', '#b98cff'];
+        for (let i = 0; i < 7; i++) {
+            this.ribbons.push({
+                off: (i / 7) * (this.w + this.h),
+                c: cols[i],
+                sp: rand(6, 15) * (i % 2 ? 1 : 0.8),
+                f: rand(0.01, 0.03),
+                p: rand(0, TAU),
+            });
+        }
+        for (let i = 0; i < n; i++) {
+            this.stars.push({
+                x: Math.random() * this.w,
+                y: Math.random() * this.h,
+                s: rand(0.5, 2.2),
+                p: rand(0, TAU),
+                a: rand(0.3, 0.95),
+                r: Math.random() < 0.2 ? 2 : 1,
+                c: cols[(Math.random() * cols.length) | 0],
+            });
+        }
+    }
+
+    initVolcano(n) {
+        const colors = ['#ff5a2a', '#ff7a3d', '#ffd04a', '#c74e1f', '#8a4a0c'];
+        for (let i = 0; i < n; i++) {
+            this.cinders.push({
+                x: Math.random() * this.w,
+                y: Math.random() * this.h,
+                v: rand(10, 42),
+                sw: rand(2, 11),
+                s: Math.random() < 0.18 ? 2 : 1,
+                p: rand(0, TAU),
+                a: rand(0.25, 0.85),
+                c: colors[(Math.random() * colors.length) | 0],
+            });
+        }
+        for (let i = 0; i < (this.reduced ? 3 : 7); i++) {
+            this.smoke.push({
+                x: Math.random() * this.w,
+                y: rand(0, this.h * 0.55),
+                v: rand(5, 17),
+                w: rand(8, 26) | 0,
+                h: rand(1, 3),
+                a: rand(0.05, 0.16),
+                p: rand(0, TAU),
+            });
+        }
+    }
+
+    initSolar(n) {
+        for (let i = 0; i < 18; i++) {
+            this.rays.push({
+                a: (i / 18) * TAU,
+                sp: rand(0.08, 0.32) * (i % 2 ? 1 : -1),
+                len: rand(0.06, 0.22),
+                w: Math.random() < 0.3 ? 2 : 1,
+                p: rand(0, TAU),
+            });
+        }
+        for (let i = 0; i < n; i++) {
+            this.streaks.push({
+                x: Math.random() * this.w,
+                y: Math.random() * this.h,
+                v: rand(30, 90),
+                len: rand(3, 9) | 0,
+                a: rand(0.15, 0.55),
+                s: rand(0.6, 1.8),
+                p: rand(0, TAU),
+                c: Math.random() < 0.5 ? '#ffe066' : '#ff9a55',
+            });
+        }
+    }
+
+    initBloodmoon(n) {
+        this.moons.push({
+            x: this.w * 0.22,
+            y: this.h * 0.24,
+            r: Math.max(7, Math.min(this.w, this.h) * 0.14),
+            p: rand(0, TAU),
+        });
+        for (let i = 0; i < n; i++) {
+            this.stars.push({
+                x: Math.random() * this.w,
+                y: rand(0, this.h * 0.72),
+                s: rand(0.4, 1.8),
+                p: rand(0, TAU),
+                a: rand(0.15, 0.7),
+                r: 1,
+                c: Math.random() < 0.3 ? '#ffb3c0' : '#ff3355',
+            });
+        }
+        for (let i = 0; i < (this.reduced ? 3 : 6); i++) {
+            this.bands.push({
+                y: rand(this.h * 0.45, this.h * 1.05),
+                h: rand(3, 9) | 0,
+                amp: rand(2, 8),
+                f: rand(0.006, 0.018),
+                s: rand(1.2, 3.2),
+                p: rand(0, TAU),
+                a: rand(0.04, 0.1),
+                c: i % 2 ? '#5c0f24' : '#a01845',
+            });
+        }
+    }
+
+    initSupernova(n) {
+        for (let i = 0; i < n; i++) {
+            this.stars.push({
+                x: Math.random() * this.w,
+                y: Math.random() * this.h,
+                s: rand(0.5, 2.4),
+                p: rand(0, TAU),
+                a: rand(0.25, 1),
+                r: Math.random() < 0.24 ? 2 : 1,
+                c: Math.random() < 0.25 ? '#ff9ae0' : Math.random() < 0.5 ? '#ffd04a' : '#ffffff',
+            });
         }
     }
 
@@ -584,5 +814,379 @@ export class WeatherFx {
             }
         }
         ctx.globalAlpha = 1;
+    }
+
+    /* ---------- the rare skies ---------- */
+
+    paintHail(dt) {
+        const { ctx, w, h, t } = this;
+        const A = this.fade;
+        this.paintRain(dt, false);
+        for (const s of this.hail) {
+            s.y += s.v * dt;
+            s.x += s.sw * dt;
+            if (s.y > h + 3) {
+                s.y = -4;
+                s.x = Math.random() * w;
+            }
+            if (s.x < -4)
+                s.x = w + 3;
+            else if (s.x > w + 4)
+                s.x = -3;
+            ctx.globalAlpha = A * s.a * (0.7 + 0.3 * Math.sin(t * 5 + s.y));
+            ctx.fillStyle = s.c;
+            ctx.fillRect(s.x | 0, s.y | 0, s.r, s.r);
+            if (s.r > 1)
+                ctx.fillRect((s.x - 1) | 0, (s.y + 1) | 0, 1, 1);
+        }
+        ctx.globalAlpha = 1;
+    }
+
+    paintTornado(dt) {
+        const { ctx, w, h, t } = this;
+        const A = this.fade;
+        const tor = this.tornado;
+        if (!tor)
+            return;
+        const cx = tor.cx + Math.sin(t * tor.sp + tor.p) * tor.sway;
+        // A bruise of cloud over the funnel.
+        for (let y = 0; y < h * 0.18; y += 4) {
+            ctx.globalAlpha = A * 0.09 * (1 - y / (h * 0.18));
+            ctx.fillStyle = '#1a1026';
+            ctx.fillRect(0, y, w, 4);
+        }
+        // The funnel itself: stacked elliptical rings, wide up top, narrow below.
+        for (let i = 0; i < 10; i++) {
+            const u = i / 9;
+            const y = u * h * 0.96;
+            const rw = (0.15 * (1 - u) + 0.022) * w;
+            ctx.globalAlpha = A * (0.05 + 0.05 * (1 - u));
+            ctx.fillStyle = '#2a2238';
+            ctx.fillRect((cx - rw) | 0, y | 0, Math.max(2, (rw * 2) | 0), Math.max(2, (h * 0.018) | 0));
+        }
+        // Debris and dust caught in the spin.
+        for (const p of this.funnel) {
+            p.a += p.sp * dt * (1 + p.u * 1.5);
+            const radius = ((0.11 * (1 - p.u) + 0.018) * w) * (0.55 + 0.45 * Math.sin(p.a * 0.7 + p.u * 5));
+            const x = cx + Math.cos(p.a) * radius * 1.7;
+            const y = p.u * h * 0.98 + Math.sin(p.a * 1.3 + t) * 2;
+            ctx.globalAlpha = A * p.al * (0.45 + 0.55 * Math.sin(p.a * 2.2 + t * 0.8));
+            ctx.fillStyle = p.c;
+            ctx.fillRect(x | 0, y | 0, p.s, p.s);
+            if (p.s > 1)
+                ctx.fillRect((x + 1) | 0, (y - 1) | 0, 1, 1);
+        }
+        ctx.globalAlpha = 1;
+    }
+
+    paintMeteor(dt) {
+        const { ctx, w, h, t } = this;
+        const A = this.fade;
+        for (const s of this.stars) {
+            ctx.globalAlpha = A * s.a * (0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * s.s + s.p)));
+            ctx.fillStyle = s.c;
+            ctx.fillRect(s.x | 0, s.y | 0, s.r, s.r);
+        }
+        this.meteorTimer -= dt;
+        if (this.meteorTimer <= 0 && this.meteors.length < 7) {
+            const big = Math.random() < 0.14;
+            const vx = rand(-170, -90);
+            const vy = rand(95, 185);
+            this.meteors.push({
+                x: rand(w * 0.15, w * 1.15),
+                y: rand(-h * 0.2, h * 0.4),
+                vx,
+                vy,
+                big,
+                len: big ? rand(9, 16) : rand(4, 10),
+                life: rand(0.6, 1.5),
+                max: 1.5,
+            });
+            this.meteorTimer = big ? rand(0.9, 2.1) : rand(0.22, 0.8);
+        }
+        for (let i = this.meteors.length - 1; i >= 0; i--) {
+            const m = this.meteors[i];
+            m.life -= dt;
+            m.x += m.vx * dt;
+            m.y += m.vy * dt;
+            if (m.life <= 0 || m.y > h + 12 || m.x < -24) {
+                this.meteors.splice(i, 1);
+                continue;
+            }
+            const e = Math.min(1, m.life / 0.5);
+            const tail = m.big ? 6 : 4;
+            for (let k = 0; k < tail; k++) {
+                const px = m.x - m.vx * 0.012 * k;
+                const py = m.y - m.vy * 0.012 * k;
+                ctx.globalAlpha = A * e * (1 - k / tail) * (m.big ? 0.9 : 0.75);
+                ctx.fillStyle = k === 0 ? '#ffffff' : k < 2 ? '#ffd04a' : k < 4 ? '#ff7a3d' : '#c74e1f';
+                const s = k < 2 ? (m.big ? 3 : 2) : 1;
+                ctx.fillRect(px | 0, py | 0, s, s);
+            }
+            if (m.big && m.y > h * 0.55) {
+                ctx.globalAlpha = A * 0.1 * e;
+                ctx.fillStyle = '#ffd04a';
+                ctx.fillRect(0, 0, w, h);
+            }
+        }
+        ctx.globalAlpha = 1;
+    }
+
+    paintPrism(dt) {
+        const { ctx, w, h, t } = this;
+        const A = this.fade;
+        ctx.globalAlpha = A * 0.06;
+        ctx.fillStyle = '#2a1040';
+        ctx.fillRect(0, 0, w, h);
+        // Seven hard light bands falling through the glass at an angle.
+        for (const r of this.ribbons) {
+            for (let y = 0; y < h; y += 2) {
+                const x = ((r.off + t * r.sp - y * 0.72) % (w + 60)) - 30;
+                const wobble = Math.sin(y * r.f + t * 0.9 + r.p) * 5;
+                ctx.globalAlpha = A * (0.06 + 0.07 * (0.5 + 0.5 * Math.sin(y * 0.06 + t * 0.7 + r.p)));
+                ctx.fillStyle = r.c;
+                ctx.fillRect((x + wobble) | 0, y, 3, 2);
+            }
+        }
+        for (const s of this.stars) {
+            const tw = 0.35 + 0.65 * (0.5 + 0.5 * Math.sin(t * s.s + s.p));
+            ctx.globalAlpha = A * s.a * tw;
+            ctx.fillStyle = s.c;
+            ctx.fillRect(s.x | 0, s.y | 0, s.r, s.r);
+            if (s.r > 1 && tw > 0.7) {
+                ctx.globalAlpha = A * 0.5;
+                ctx.fillStyle = '#ffffff';
+                ctx.fillRect((s.x - 1) | 0, s.y | 0, 1, 1);
+                ctx.fillRect((s.x + 1) | 0, s.y | 0, 1, 1);
+            }
+        }
+        ctx.globalAlpha = 1;
+    }
+
+    paintVolcano(dt) {
+        const { ctx, w, h, t } = this;
+        const A = this.fade;
+        // The horizon keeps a dull furnace glow.
+        for (let y = h * 0.62; y < h; y += 3) {
+            const k = (y - h * 0.62) / (h * 0.38);
+            ctx.globalAlpha = A * (0.02 + 0.09 * k * (0.7 + 0.3 * Math.sin(t * 1.6)));
+            ctx.fillStyle = '#ff5a2a';
+            ctx.fillRect(0, y | 0, w, 3);
+        }
+        for (const s of this.smoke) {
+            s.x += s.v * dt;
+            if (s.x > w + 30)
+                s.x = -30;
+            ctx.globalAlpha = A * s.a * (0.5 + 0.5 * Math.sin(t * 0.5 + s.p));
+            ctx.fillStyle = '#24222d';
+            ctx.fillRect(s.x | 0, (s.y + Math.sin(t * 0.4 + s.p) * 4) | 0, s.w, s.h);
+        }
+        for (const c of this.cinders) {
+            c.y -= c.v * dt;
+            c.x += Math.sin(t * 0.9 + c.p) * c.sw * dt * 0.6;
+            if (c.y < -4) {
+                c.y = h + 3;
+                c.x = Math.random() * w;
+            }
+            if (c.x < -3)
+                c.x = w + 2;
+            else if (c.x > w + 3)
+                c.x = -2;
+            ctx.globalAlpha = A * c.a * (0.55 + 0.45 * Math.sin(t * 2.2 + c.p));
+            ctx.fillStyle = c.c;
+            ctx.fillRect(c.x | 0, c.y | 0, c.s, c.s);
+            if (c.s > 1) {
+                ctx.fillStyle = '#ffd04a';
+                ctx.fillRect(c.x | 0, (c.y - 1) | 0, 1, 1);
+            }
+        }
+        this.eruptTimer -= dt;
+        if (this.eruptTimer <= 0) {
+            this.eruptTimer = rand(2.2, 5.4);
+            this.flash = Math.max(this.flash, 0.85);
+            for (let i = 0; i < 18 && this.cinders.length < 280; i++) {
+                this.cinders.push({
+                    x: rand(w * 0.2, w * 0.8),
+                    y: h + rand(0, 8),
+                    v: rand(28, 70),
+                    sw: rand(4, 20),
+                    s: Math.random() < 0.4 ? 2 : 1,
+                    p: rand(0, TAU),
+                    a: rand(0.5, 1),
+                    c: Math.random() < 0.5 ? '#ff7a3d' : '#ffd04a',
+                });
+            }
+        }
+        if (this.flash > 0) {
+            ctx.globalAlpha = A * this.flash * 0.1;
+            ctx.fillStyle = '#ff7a3d';
+            ctx.fillRect(0, 0, w, h);
+            this.flash = Math.max(0, this.flash - dt * 2.4);
+        }
+        ctx.globalAlpha = 1;
+    }
+
+    paintSolar(dt) {
+        const { ctx, w, h, t } = this;
+        const A = this.fade;
+        const cx = w * 0.82;
+        const cy = h * 0.02;
+        const R = Math.max(10, Math.min(w, h) * 0.2);
+        // The star itself, in hard pixel rings.
+        this.pixelDisc(cx, cy, R + 5, '#c74e1f', A * 0.16);
+        this.pixelDisc(cx, cy, R, '#ff7a3d', A * 0.36);
+        this.pixelDisc(cx, cy, R * 0.82, '#ffd04a', A * 0.6);
+        this.pixelDisc(cx, cy, R * 0.55, '#fff4b0', A * 0.9);
+        // Rotating flare rays.
+        for (const r of this.rays) {
+            r.a += r.sp * dt;
+            const len = (r.len + 0.03 * Math.sin(t * 1.4 + r.p)) * Math.max(w, h);
+            const x0 = cx + Math.cos(r.a) * (R * 0.9);
+            const y0 = cy + Math.sin(r.a) * (R * 0.9);
+            ctx.globalAlpha = A * (0.22 + 0.2 * Math.sin(t * 2 + r.p));
+            ctx.fillStyle = r.w > 1 ? '#ffe066' : '#ffd04a';
+            for (let d = 0; d < len; d += 2) {
+                const x = x0 + Math.cos(r.a) * d;
+                const y = y0 + Math.sin(r.a) * d;
+                if (x < -2 || x > w + 2 || y < -2 || y > h + 2)
+                    continue;
+                ctx.fillRect(x | 0, y | 0, r.w, 1);
+            }
+        }
+        // Solar wind blowing across the lower half.
+        for (const s of this.streaks) {
+            s.x -= s.v * dt;
+            s.y += Math.sin(t * s.s + s.p) * 0.1;
+            if (s.x < -14) {
+                s.x = w + 14;
+                s.y = Math.random() * h;
+            }
+            ctx.globalAlpha = A * s.a;
+            ctx.fillStyle = s.c;
+            ctx.fillRect(s.x | 0, s.y | 0, s.len, 1);
+        }
+        this.solarPulse = (this.solarPulse + dt * 0.9) % 1;
+        ctx.globalAlpha = A * Math.sin(this.solarPulse * Math.PI) * 0.06;
+        ctx.fillStyle = '#fff4b0';
+        ctx.fillRect(0, 0, w, h);
+        ctx.globalAlpha = 1;
+    }
+
+    paintBloodmoon(dt) {
+        const { ctx, w, h, t } = this;
+        const A = this.fade;
+        ctx.globalAlpha = A * 0.08;
+        ctx.fillStyle = '#5c0f24';
+        ctx.fillRect(0, 0, w, h * 0.7);
+        for (const s of this.stars) {
+            ctx.globalAlpha = A * s.a * (0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * 1.4 + s.p)));
+            ctx.fillStyle = s.c;
+            ctx.fillRect(s.x | 0, s.y | 0, s.r, s.r);
+        }
+        for (const m of this.moons) {
+            const pulse = 0.5 + 0.5 * Math.sin(t * 1.2 + m.p);
+            this.pixelDisc(m.x, m.y, m.r * 1.35, '#5c0f24', A * 0.25);
+            this.pixelDisc(m.x, m.y, m.r, '#a01845', A * 0.85);
+            this.pixelDisc(m.x, m.y, m.r * 0.86, '#d92e55', A * 0.9);
+            // Craters.
+            ctx.globalAlpha = A * 0.5;
+            ctx.fillStyle = '#5c0f24';
+            const craters = [[-0.35, -0.2, 0.2], [0.25, 0.15, 0.14], [0.05, -0.45, 0.1], [-0.15, 0.4, 0.12]];
+            for (const [dx, dy, cr] of craters) {
+                ctx.fillRect((m.x + dx * m.r) | 0, (m.y + dy * m.r) | 0, Math.max(1, (cr * m.r) | 0), Math.max(1, (cr * m.r) | 0));
+            }
+            // A crimson corona that breathes.
+            ctx.globalAlpha = A * (0.08 + 0.1 * pulse);
+            ctx.fillStyle = '#ff3355';
+            for (let a = 0; a < TAU; a += 0.1) {
+                ctx.fillRect((m.x + Math.cos(a) * m.r * 1.5) | 0, (m.y + Math.sin(a) * m.r * 1.5) | 0, 2, 2);
+            }
+        }
+        for (const b of this.bands) {
+            for (let x = -16; x < w + 16; x += 8) {
+                const yy = b.y + Math.sin((x + t * b.s * 10) * b.f + b.p) * b.amp;
+                ctx.globalAlpha = A * b.a * (0.4 + 0.6 * (0.5 + 0.5 * Math.sin(x * 0.03 + t * b.s + b.p)));
+                ctx.fillStyle = b.c;
+                ctx.fillRect(x | 0, yy | 0, 8, Math.max(2, b.h));
+            }
+        }
+        ctx.globalAlpha = 1;
+    }
+
+    paintSupernova(dt) {
+        const { ctx, w, h, t } = this;
+        const A = this.fade;
+        const cx = w * 0.5;
+        const cy = h * 0.32;
+        for (const s of this.stars) {
+            ctx.globalAlpha = A * s.a * (0.3 + 0.7 * (0.5 + 0.5 * Math.sin(t * s.s * 2 + s.p)));
+            ctx.fillStyle = s.c;
+            ctx.fillRect(s.x | 0, s.y | 0, s.r, s.r);
+        }
+        // Expanding shock fronts.
+        this.burstTimer -= dt;
+        if (this.burstTimer <= 0) {
+            this.burstTimer = rand(0.9, 2.2);
+            this.shocks.push({ r: 2, life: 1.7, max: 1.7, c: Math.random() < 0.5 ? '#ff9ae0' : '#ffd04a' });
+            this.flash = Math.max(this.flash, 0.7);
+        }
+        for (let i = this.shocks.length - 1; i >= 0; i--) {
+            const s = this.shocks[i];
+            s.life -= dt;
+            s.r += dt * Math.max(w, h) * 0.42;
+            if (s.life <= 0) {
+                this.shocks.splice(i, 1);
+                continue;
+            }
+            const e = s.life / s.max;
+            ctx.globalAlpha = A * e * 0.85;
+            ctx.fillStyle = e > 0.55 ? '#ffffff' : s.c;
+            for (let a = 0; a < TAU; a += 0.07) {
+                const x = cx + Math.cos(a) * s.r;
+                const y = cy + Math.sin(a) * s.r * 0.82;
+                if (x < 0 || x > w || y < 0 || y > h)
+                    continue;
+                ctx.fillRect(x | 0, y | 0, 2, 2);
+            }
+        }
+        // A slowly turning crown of light.
+        const corePulse = 0.5 + 0.5 * Math.sin(t * 2.2);
+        this.pixelDisc(cx, cy, 7 + corePulse * 3, '#ff9ae0', A * 0.2);
+        this.pixelDisc(cx, cy, 4 + corePulse * 2, '#fff4b0', A * 0.55);
+        this.pixelDisc(cx, cy, 2, '#ffffff', A * 0.95);
+        for (let i = 0; i < 20; i++) {
+            const a = (i / 20) * TAU + t * 0.18;
+            const len = (0.06 + 0.045 * Math.sin(t * 2.5 + i * 1.7)) * Math.max(w, h);
+            ctx.globalAlpha = A * (0.18 + 0.2 * (0.5 + 0.5 * Math.sin(t * 2 + i)));
+            ctx.fillStyle = i % 3 === 0 ? '#ffffff' : i % 3 === 1 ? '#ffd04a' : '#ff9ae0';
+            for (let d = 3; d < len; d += 3)
+                ctx.fillRect((cx + Math.cos(a) * d) | 0, (cy + Math.sin(a) * d) | 0, 1, 1);
+        }
+        if (this.flash > 0) {
+            ctx.globalAlpha = A * this.flash * 0.18;
+            ctx.fillStyle = '#ffffff';
+            ctx.fillRect(0, 0, w, h);
+            this.flash = Math.max(0, this.flash - dt * 3);
+        }
+        ctx.globalAlpha = 1;
+    }
+
+    /** A hard-edged pixel circle, used by the celestial skies. */
+    pixelDisc(cx, cy, r, color, alpha = 1) {
+        const { ctx, w, h } = this;
+        const x0 = Math.max(0, Math.floor(cx - r));
+        const x1 = Math.min(w - 1, Math.ceil(cx + r));
+        const y0 = Math.max(0, Math.floor(cy - r));
+        const y1 = Math.min(h - 1, Math.ceil(cy + r));
+        ctx.globalAlpha = alpha;
+        ctx.fillStyle = color;
+        for (let y = y0; y <= y1; y++) {
+            for (let x = x0; x <= x1; x++) {
+                const dx = x + 0.5 - cx;
+                const dy = y + 0.5 - cy;
+                if (dx * dx + dy * dy <= r * r)
+                    ctx.fillRect(x, y, 1, 1);
+            }
+        }
     }
 }

@@ -10,8 +10,12 @@ import {
 } from '../arcade/game/weather';
 
 describe('weather', () => {
-  it('gives every sky two or three luck mutations', () => {
-    expect(WEATHERS.length).toBeGreaterThanOrEqual(6);
+  it('shifts the sky every five minutes', () => {
+    expect(WEATHER_WINDOW_MS).toBe(5 * 60 * 1000);
+  });
+
+  it('has fifteen skies, each with two or three luck mutations and a skin', () => {
+    expect(WEATHERS).toHaveLength(15);
     for (const weather of WEATHERS) {
       expect(weather.mutations.length).toBeGreaterThanOrEqual(2);
       expect(weather.mutations.length).toBeLessThanOrEqual(3);
@@ -22,6 +26,16 @@ describe('weather', () => {
       expect(weather.mutationChance).toBeGreaterThan(0);
       expect(weather.mutationChance).toBeLessThan(1);
       expect(weather.weight).toBeGreaterThan(0);
+      expect(weather.skin.length).toBeGreaterThan(0);
+    }
+  });
+
+  it('makes stronger skies rarer and weaker skies more common', () => {
+    const byChance = [...WEATHERS].sort((a, b) => b.weight - a.weight);
+    for (let i = 1; i < byChance.length; i++) {
+      const previous = Math.max(...byChance[i - 1]!.mutations.map((m) => m.luck));
+      const current = Math.max(...byChance[i]!.mutations.map((m) => m.luck));
+      expect(current).toBeGreaterThan(previous);
     }
   });
 
@@ -38,15 +52,13 @@ describe('weather', () => {
 
   it('cycles through the whole sky table over time', () => {
     const seen = new Set<string>();
-    for (let slot = 0; slot < 400; slot++) seen.add(weatherForSlot(slot)!.id);
+    for (let slot = 0; slot < 3000; slot++) seen.add(weatherForSlot(slot)!.id);
     expect(seen.size).toBe(WEATHERS.length);
   });
 
-  it('forecasts the next three windows', () => {
+  it('does not publish a forecast', () => {
     const state = weatherState(1_765_000_000_000);
-    expect(state.forecast).toHaveLength(3);
-    expect(state.forecast[0]!.slot).toBe(state.slot + 1);
-    expect(state.forecast[0]!.startsAt).toBe(state.endsAt);
+    expect(state).not.toHaveProperty('forecast');
   });
 
   it('only returns mutations belonging to the current sky', () => {
@@ -54,6 +66,7 @@ describe('weather', () => {
       const hit = rollMutation(weather, () => 0);
       expect(hit).not.toBeNull();
       expect(hit?.weatherId).toBe(weather.id);
+      expect(hit?.skin).toBe(weather.skin);
       expect(weather.mutations.some((m) => m.id === hit?.id)).toBe(true);
       expect(hit?.luck).toBeGreaterThan(1);
     }

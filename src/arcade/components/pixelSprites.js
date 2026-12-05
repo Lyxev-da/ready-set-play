@@ -778,6 +778,134 @@ function drawWxSand(p) {
 }
 drawWxSand.cardinal = true;
 
+function drawWxHail(p) {
+    drawCloud(p, C.steel5, C.steel3, C.steel1);
+    for (const [x, y, s] of [[5, 13, 2], [9, 15, 1], [12, 13, 2], [15, 16, 1], [8, 18, 1], [14, 18, 2]]) {
+        p.rect(x, y, s, s, C.steel5);
+        p.set(x, y, WHITE);
+    }
+    p.set(4, 9, C.cyan2);
+    p.set(15, 9, C.blue3);
+}
+drawWxHail.cardinal = true;
+
+function drawWxTornado(p) {
+    p.poly([[1, 3], [18, 2], [14, 8], [12, 12], [11, 18], [9, 18], [8, 12], [6, 8]], C.steel2);
+    p.line(2, 4, 17, 3, C.steel4);
+    p.line(4, 7, 15, 6, C.steel5);
+    p.line(6, 10, 13, 9, C.steel3);
+    p.line(8, 13, 12, 12, C.steel4);
+    p.line(9, 16, 11, 15, C.steel2);
+    p.set(2, 7, C.bone1);
+    p.set(17, 6, C.gold3);
+    p.set(4, 11, C.steel5);
+    p.set(15, 12, C.bone2);
+    p.set(7, 16, C.gold2);
+}
+drawWxTornado.cardinal = true;
+
+function drawWxMeteor(p) {
+    p.line(17, 2, 8, 11, C.orange1);
+    p.line(18, 3, 9, 12, C.gold3);
+    p.line(15, 2, 7, 10, C.gold2);
+    p.disc(6, 13, 2.6, C.orange2);
+    p.disc(6, 13, 1.6, C.gold4);
+    p.disc(5.5, 12.5, 0.8, WHITE);
+    p.set(2, 15, C.gold3);
+    p.set(10, 15, C.gold2);
+    p.set(3, 10, C.red3);
+    p.set(9, 17, C.orange2);
+    p.set(16, 7, WHITE);
+    p.set(15, 7, C.cyan2);
+    p.set(16, 6, C.cyan2);
+}
+drawWxMeteor.cardinal = true;
+
+function drawWxPrism(p) {
+    p.poly([[8, 3], [3, 15], [13, 15]], C.steel4);
+    p.line(8, 4, 4, 14, C.steel5);
+    p.line(8, 4, 12, 14, C.steel2);
+    const beams = [[4, C.red2], [6, C.orange2], [8, C.gold4], [10, C.green3], [12, C.cyan2], [14, C.blue3], [16, C.violet3]];
+    for (const [y, c] of beams)
+        p.line(13, 13, 19, y, c);
+    p.set(3, 3, WHITE);
+    p.set(18, 6, C.cyan2);
+    p.set(16, 17, WHITE);
+}
+drawWxPrism.cardinal = true;
+
+function drawWxVolcano(p) {
+    p.poly([[1, 18], [7, 12], [8, 6], [12, 6], [13, 12], [19, 18]], C.steel1);
+    p.line(8, 7, 12, 7, C.red2);
+    p.set(9, 5, C.orange2);
+    p.set(10, 4, C.gold4);
+    p.set(11, 5, C.orange2);
+    p.line(10, 8, 8, 14, C.orange2);
+    p.line(10, 8, 12, 16, C.red2);
+    p.line(9, 11, 7, 16, C.gold2);
+    p.set(9, 17, C.gold3);
+    p.set(12, 17, C.orange2);
+    p.set(5, 3, C.steel4);
+    p.set(4, 2, C.steel3);
+    p.set(7, 2, C.steel4);
+    p.set(14, 3, C.steel3);
+    p.set(16, 2, C.steel4);
+}
+drawWxVolcano.cardinal = true;
+
+function drawWxSolar(p) {
+    p.disc(10, 11, 5.4, C.orange2);
+    p.disc(10, 11, 4.4, C.gold3);
+    p.disc(9, 10, 2.6, C.gold4);
+    p.disc(8.5, 9.5, 1.2, C.gold5);
+    for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        p.line(10 + Math.cos(a) * 6.4, 11 + Math.sin(a) * 6.4, 10 + Math.cos(a) * 9, 11 + Math.sin(a) * 9, i % 3 ? C.gold3 : C.gold5);
+    }
+    p.line(2, 5, 6, 2, C.gold4);
+    p.line(3, 4, 7, 1, C.gold5);
+    p.set(15, 3, C.cyan2);
+}
+drawWxSolar.cardinal = true;
+
+function drawWxBloodmoon(p) {
+    p.disc(10, 9, 5.6, C.red1);
+    p.disc(10, 9, 4.8, C.red2);
+    p.disc(8.5, 8, 1.4, C.red0);
+    p.set(12, 11, C.red0);
+    p.set(13, 12, C.red0);
+    p.set(11, 6, C.red0);
+    p.set(7, 11, C.red0);
+    p.line(7, 5, 12, 4, C.red3);
+    p.set(6, 7, C.red3);
+    p.line(1, 15, 18, 15, C.steel1);
+    p.line(3, 17, 16, 17, C.steel0);
+    p.set(4, 14, C.steel2);
+    p.set(14, 14, C.steel2);
+    p.set(17, 3, WHITE);
+    p.set(3, 2, C.red3);
+    p.set(16, 8, C.red4);
+}
+drawWxBloodmoon.cardinal = true;
+
+function drawWxSupernova(p) {
+    for (const [x, y] of [[10, 1], [10, 18], [1, 10], [18, 10], [3, 3], [17, 3], [3, 17], [17, 17]])
+        p.line(10, 10, x, y, (x === 10 || y === 10) ? C.gold4 : C.cyan2);
+    p.disc(10, 10, 4.4, C.red3);
+    p.disc(10, 10, 3.2, C.gold4);
+    p.disc(10, 10, 2, C.gold5);
+    p.set(10, 10, WHITE);
+    for (let i = 0; i < 12; i++) {
+        const a = (i / 12) * Math.PI * 2;
+        p.set(10 + Math.cos(a) * 6.2, 10 + Math.sin(a) * 6.2, i % 2 ? C.pink : WHITE);
+    }
+    p.set(3, 3, WHITE);
+    p.set(17, 4, C.gold4);
+    p.set(4, 16, C.cyan2);
+    p.set(16, 16, C.pink);
+}
+drawWxSupernova.cardinal = true;
+
 /* ---------- registry ---------- */
 
 const BASE = {
@@ -812,6 +940,14 @@ const BASE = {
     wxFog: drawWxFog,
     wxAurora: drawWxAurora,
     wxSand: drawWxSand,
+    wxHail: drawWxHail,
+    wxTornado: drawWxTornado,
+    wxMeteor: drawWxMeteor,
+    wxPrism: drawWxPrism,
+    wxVolcano: drawWxVolcano,
+    wxSolar: drawWxSolar,
+    wxBloodmoon: drawWxBloodmoon,
+    wxSupernova: drawWxSupernova,
 };
 
 /** Only upgrade art gets evolution recolours; UI icons keep their own colours. */
