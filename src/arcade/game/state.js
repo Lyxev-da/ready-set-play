@@ -547,6 +547,14 @@ function cardPayout(s, baseCoins, a, prevRarity, hotStreak) {
         mult *= 1.75;
         notes.push('ODD BALL +75%');
     }
+    if (hasCard(s, 'even_keel') && a.digits.every((d) => d % 2 === 0)) {
+        mult *= 1.75;
+        notes.push('EVEN KEEL +75%');
+    }
+    if (hasCard(s, 'straight_shooter') && a.hits.some((hit) => ['steps', 'stairs', 'stairway', 'ladder'].includes(hit.id))) {
+        mult *= 2;
+        notes.push('STRAIGHT SHOOTER ×2');
+    }
     const text = a.digits.join('');
     if (hasCard(s, 'mirror_mirror') && text === [...a.digits].reverse().join('')) {
         mult *= 3;

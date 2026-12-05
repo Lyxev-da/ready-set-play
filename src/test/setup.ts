@@ -5,6 +5,13 @@ Object.defineProperty(window, "scrollTo", {
   value: () => {},
 });
 
+// jsdom has no 2D canvas. Components already handle a null context; this
+// keeps the test output clean instead of printing jsdom's not-implemented error.
+Object.defineProperty(HTMLCanvasElement.prototype, "getContext", {
+  writable: true,
+  value: () => null,
+});
+
 Object.defineProperty(window, "matchMedia", {
   writable: true,
   value: (query: string) => ({

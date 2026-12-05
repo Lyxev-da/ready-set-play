@@ -132,6 +132,14 @@ export function mutationById(weather, id) {
     return decorateMutation(weather, chosen);
 }
 
+/** The strongest mutation a sky can offer, for MUTATION MAGNET. */
+export function bestMutation(weather = weatherFor()) {
+    if (!weather || !weather.mutations.length)
+        return null;
+    const chosen = weather.mutations.reduce((best, m) => (m.luck > best.luck ? m : best));
+    return decorateMutation(weather, chosen);
+}
+
 export const weatherById = (id) => BY_ID.get(id) ?? WEATHERS[0];
 
 /* ---------- live store ---------- */

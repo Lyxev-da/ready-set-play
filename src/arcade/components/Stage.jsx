@@ -256,7 +256,7 @@ export function Stage({ view, save, busy, canNudge, api, onRoll, onNudge, onAuto
             <kbd>SPACE</kbd> to roll · press again to skip
           </p>
 
-          <div className="merchant-row">
+          <div className="merchant-open-row">
             <Button variant="arcade" size="arcade" type="button" className="btn btn-sm merchant-open" onClick={onMerchant} disabled={busy}>
               <PixelIcon name="gift" size={2}/>
               MERCHANT

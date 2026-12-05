@@ -135,5 +135,29 @@ class Sfx {
         this.coin();
         [10, 12, 14].forEach((n, i) => this.tone(note(n), 0.08, 'square', 0.06, 0.22 + i * 0.06));
     }
+    /** Foil pack tearing open. */
+    packRip() {
+        this.noise(0.24, 0.16);
+        this.tone(90, 0.24, 'sawtooth', 0.07, 0, 0.45);
+        this.tone(220, 0.16, 'square', 0.05, 0.12, 1.9);
+        this.tone(440, 0.12, 'square', 0.04, 0.2, 1.4);
+    }
+    /** A face-down card turns over. */
+    cardFlip() {
+        this.noise(0.035, 0.055);
+        this.tone(note(9), 0.05, 'square', 0.045);
+    }
+    /** The card's rarity announces itself. */
+    cardReveal(rarity) {
+        const level = rarity === 'epic' ? 3 : rarity === 'rare' ? 2 : rarity === 'uncommon' ? 1 : 0;
+        const seq = [[0], [3, 5], [5, 8, 12], [5, 9, 12, 14, 17]][level];
+        seq.forEach((n, i) => this.tone(note(n), i === seq.length - 1 ? 0.22 : 0.07, 'square', 0.07, i * 0.06));
+        if (level >= 2)
+            this.noise(0.18, 0.09);
+        if (level === 3) {
+            this.rumble(0.45);
+            this.noise(0.28, 0.1);
+        }
+    }
 }
 export const sfx = new Sfx();

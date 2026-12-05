@@ -4,8 +4,8 @@ import { forgeTier } from './forge';
 import { applyDaily, applyNudge, applyRoll, CHARM_ROLLS, dailyReady, digitsOf, effectiveLuck, applyDevGrant, autoDelay, evolveUpgrade, canNudge, isCharged, isUpgradeAvailable, loadedDice, loadSave, questDone, QUESTS, questsNewlyDone, speedOf, storeSave, UPGRADES, } from './state';
 import { sfx } from './sfx';
 import { fmt } from './format';
-import { currentWeather, mutationById, rollMutation, weatherById } from './weather';
-import { cardExtraDigits, cardLuckMult, cardMutationScale, cardRerollsJunk, equipCard as equipCardInSave, openPack } from './cards';
+import { bestMutation, currentWeather, mutationById, rollMutation, weatherById } from './weather';
+import { cardBookends, cardExtraDigits, cardForcesBestMutation, cardLuckMult, cardMutationScale, cardRerollsJunk, equipCard as equipCardInSave, openPack } from './cards';
 const IDLE_LIGHT = '#ff9a55';
 /** How long auto-roll lingers on a result, per tier. */
 const HOLD = [420, 620, 950, 1500, 2600, 3600, 4600, 5600, 6600, 7200, 8000, 8800];
@@ -241,7 +241,9 @@ export function useGame(mode, saveKey, active = true) {
         // The sky can lend this roll a mutation. It multiplies luck only, so the
         // digits (and therefore the leaderboard) are still honestly rolled.
         const weather = currentWeather();
-        const mutation = queuedMutation ?? (natural ? rollMutation(weather, Math.random, cardMutationScale(s)) : null);
+        let mutation = queuedMutation ?? (natural ? rollMutation(weather, Math.random, cardMutationScale(s)) : null);
+        if (natural && !queuedMutation && mutation && cardForcesBestMutation(s))
+            mutation = bestMutation(weather) ?? mutation;
         const luck = effectiveLuck(s) * (mutation?.luck ?? 1) * (natural ? cardLuckMult(s, weather) : 1);
         let res = chosen ?? (forcing
             ? forcing.n === n
@@ -256,6 +258,14 @@ export function useGame(mode, saveKey, active = true) {
                 res = again;
                 secondChance = true;
             }
+        }
+        // BOOKEND: copy the first digit into the last slot, then re-read the number.
+        let bookend = false;
+        if (natural && cardBookends(s) && res.digits.length >= 2 && res.digits[0] !== '∞') {
+            const digits = res.digits.slice();
+            digits[digits.length - 1] = digits[0];
+            res = analyze(digits);
+            bookend = true;
         }
         const sp = speedOf(s);
         const id = ++rollId.current;
@@ -377,6 +387,10 @@ export function useGame(mode, saveKey, active = true) {
         const { next, news } = applyRoll(before, res, charged);
         if (secondChance)
             news.notes.push('SECOND CHANCE');
+        if (bookend)
+            news.notes.push('BOOKEND');
+        if (natural && mutation && cardForcesBestMutation(s))
+            news.notes.push('MUTATION MAGNET');
         if (natural && n > digitsOf(s))
             news.notes.push('SLOT MACHINE +1 DIGIT');
         commit(next);
@@ -672,8 +686,8 @@ export function useGame(mode, saveKey, active = true) {
             sfx.ui();
     }, [commit]);
     /** Buy and open a merchant pack. Returns the reveal, or an error string. */
-    const buyPack = useCallback((packId) => {
-        const result = openPack(saveRef.current, packId);
+    const buyPack = useCallback((packId, price) => {
+        const result = openPack(saveRef.current, packId, Math.random, price);
         if (result.error) {
             sfx.deny();
             return result;
