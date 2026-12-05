@@ -1,5 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { CARD_SLOTS } from '../game/cards';
 import { Fx } from '../game/fx';
 import { mountAuraFx } from '../game/mutationFx';
 import { TIERS, tierOf } from '../game/patterns';
@@ -9,7 +10,7 @@ import { fmt, fmtRarity } from '../game/format';
 import { Tile } from './Tile';
 import { PixelIcon } from './PixelIcon';
 import { WeatherLayer } from './WeatherLayer';
-export function Stage({ view, save, busy, canNudge, api, onRoll, onNudge, onAuto, onShop }) {
+export function Stage({ view, save, busy, canNudge, api, onRoll, onNudge, onAuto, onShop, onMerchant }) {
     const root = useRef(null);
     const inner = useRef(null);
     const back = useRef(null);
@@ -254,6 +255,14 @@ export function Stage({ view, save, busy, canNudge, api, onRoll, onNudge, onAuto
           <p className="key-hint">
             <kbd>SPACE</kbd> to roll · press again to skip
           </p>
+
+          <div className="merchant-row">
+            <Button variant="arcade" size="arcade" type="button" className="btn btn-sm merchant-open" onClick={onMerchant} disabled={busy}>
+              <PixelIcon name="gift" size={2}/>
+              MERCHANT
+              {(save.cards?.equipped?.length ?? 0) > 0 && (<b>{save.cards.equipped.length}/{CARD_SLOTS}</b>)}
+            </Button>
+          </div>
         </div>
       </div>
 

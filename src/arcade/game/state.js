@@ -1,5 +1,6 @@
 import { FAIR, isRollNumber, SECRET_IDS, TIERS } from './patterns';
 import { fmt } from './format';
+import { CARDS, CARD_IDS, CARD_SLOTS, hasCard } from './cards';
 /** Highest level each upgrade family can reach before it can evolve. */
 export const UP_MAX = {
     luck: 20,
@@ -66,6 +67,8 @@ export const fresh = (mode = 'normal') => ({
     recent: [],
     claimed: [],
     daily: { last: '', streak: 0 },
+    cards: { owned: [], equipped: [] },
+    packsOpened: 0,
     muted: false,
     autoOn: false,
 });
@@ -118,6 +121,13 @@ export function sanitizeSave(raw, mode) {
     const claimed = Array.isArray(p.claimed)
         ? Array.from(new Set(p.claimed.filter((id) => typeof id === 'string' && /^[a-z0-9]{1,24}$/.test(id)))).slice(0, 999)
         : [];
+    const rawCards = p.cards && typeof p.cards === 'object' ? p.cards : {};
+    const ownedCards = Array.isArray(rawCards.owned)
+        ? Array.from(new Set(rawCards.owned.filter((id) => typeof id === 'string' && CARD_IDS.has(id)))).slice(0, CARDS.length)
+        : [];
+    const equippedCards = Array.isArray(rawCards.equipped)
+        ? Array.from(new Set(rawCards.equipped.filter((id) => ownedCards.includes(id)))).slice(0, CARD_SLOTS)
+        : [];
     return {
         ...f,
         mode,
@@ -169,6 +179,8 @@ export function sanitizeSave(raw, mode) {
             last: cleanString(daily.last, 10),
             streak: clampInt(daily.streak, 0, 10000, 0),
         },
+        cards: { owned: ownedCards, equipped: equippedCards },
+        packsOpened: clampInt(p.packsOpened, 0, 1e9, 0),
         muted: !!p.muted,
         autoOn: !!p.autoOn,
     };
@@ -518,14 +530,59 @@ const ticketBank = (s) => {
         return { tickets: s.tickets, nudgeRun: run };
     return { tickets: Math.min(nudgeCap(s), s.tickets + 1), nudgeRun: 0 };
 };
+/** Merchant cards that bend a rolled number's payout. */
+function cardPayout(s, baseCoins, a, prevRarity, hotStreak) {
+    const notes = [];
+    let mult = 1;
+    if (hasCard(s, 'collector')) {
+        const unique = new Set(a.digits).size;
+        mult *= 1 + 0.12 * unique;
+        notes.push(`COLLECTOR +${unique * 12}%`);
+    }
+    if (hasCard(s, 'lucky_seven') && a.digits.includes(7)) {
+        mult *= 1.6;
+        notes.push('LUCKY SEVEN +60%');
+    }
+    if (hasCard(s, 'odd_ball') && a.digits.every((d) => d % 2 === 1)) {
+        mult *= 1.75;
+        notes.push('ODD BALL +75%');
+    }
+    const text = a.digits.join('');
+    if (hasCard(s, 'mirror_mirror') && text === [...a.digits].reverse().join('')) {
+        mult *= 3;
+        notes.push('MIRROR MIRROR ×3');
+    }
+    if (hasCard(s, 'hot_hand') && hotStreak > 0 && s.up.streak > 0) {
+        const bonus = Math.min(2.5, streakPct(s) * hotStreak);
+        mult *= 1 + bonus;
+        notes.push(`HOT HAND +${Math.round(bonus * 100)}%`);
+    }
+    if (hasCard(s, 'double_down')) {
+        if (a.rarity > prevRarity) {
+            mult *= 2;
+            notes.push('DOUBLE DOWN ×2');
+        }
+        else {
+            notes.push('DOUBLE DOWN: NO PAYOUT');
+            return { coins: 0, notes };
+        }
+    }
+    return { coins: Math.max(0, Math.round(baseCoins * mult)), notes };
+}
 /** A roll is one more entry in the ledger: coins, dex, tiers, streak, tickets. */
 export function applyRoll(s, a, charged) {
     const entry = { digits: a.digits.join(''), rarity: a.rarity, tier: a.tier, at: Date.now() };
     const prev = s.recent[0]?.rarity ?? 0;
     const hotStreak = s.mode === 'hardcore' || a.rarity <= prev ? 0 : s.hotStreak + 1;
-    const { coins, notes } = payout(s, a.rarity, hotStreak);
+    const base = payout(s, a.rarity, hotStreak);
+    const cards = cardPayout(s, base.coins, a, prev, hotStreak);
+    const coins = cards.coins;
+    const notes = [...base.notes, ...cards.notes];
     const r = recordRoll(s, a, entry);
     const bank = ticketBank(s);
+    const drip = hasCard(s, 'nudge_drip') && s.mode === 'normal' && Math.random() < 0.2;
+    if (drip)
+        notes.push('NUDGE DRIP +1 TICKET');
     const next = {
         ...s,
         coins: s.coins + coins,
@@ -539,9 +596,13 @@ export function applyRoll(s, a, charged) {
         bestStack: Math.max(s.bestStack, a.hits.length),
         hotStreak,
         bestStreak: Math.max(s.bestStreak, hotStreak),
-        tickets: bank.tickets,
+        tickets: Math.min(64, bank.tickets + (drip ? 1 : 0)),
         nudgeRun: bank.nudgeRun,
-        chargeCount: s.mode === 'hardcore' ? s.chargeCount : charged ? 0 : Math.min(chargeEvery(s), s.chargeCount + 1),
+        chargeCount: s.mode === 'hardcore'
+            ? s.chargeCount
+            : charged
+                ? 0
+                : Math.min(chargeEvery(s), s.chargeCount + (hasCard(s, 'overcharge') ? 2 : 1)),
         charm: s.mode === 'hardcore' ? s.charm : Math.max(0, s.charm - 1),
     };
     return { next, news: { coins, notes, newPatterns: r.newPatterns, newTier: r.newTier, newBest: r.newBest } };
@@ -612,6 +673,8 @@ export function applyDevGrant(s, kind) {
     const f = fresh(s.mode);
     if (kind === 'reset')
         return { ...f, muted: s.muted, fxOn: s.fxOn };
+    if (kind === 'cards')
+        return { ...s, cards: { owned: CARDS.map((card) => card.id), equipped: (s.cards?.equipped ?? []).slice(0, CARD_SLOTS) } };
     if (kind === 'coins')
         return { ...s, coins: s.coins + 1_000_000_000, earned: s.earned + 1_000_000_000 };
     if (kind === 'claims')

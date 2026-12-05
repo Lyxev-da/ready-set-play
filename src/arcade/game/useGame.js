@@ -5,6 +5,7 @@ import { applyDaily, applyNudge, applyRoll, CHARM_ROLLS, dailyReady, digitsOf, e
 import { sfx } from './sfx';
 import { fmt } from './format';
 import { currentWeather, mutationById, rollMutation, weatherById } from './weather';
+import { cardExtraDigits, cardLuckMult, cardMutationScale, cardRerollsJunk, equipCard as equipCardInSave, openPack } from './cards';
 const IDLE_LIGHT = '#ff9a55';
 /** How long auto-roll lingers on a result, per tier. */
 const HOLD = [420, 620, 950, 1500, 2600, 3600, 4600, 5600, 6600, 7200, 8000, 8800];
@@ -46,7 +47,7 @@ function restoredView(s) {
     const a = analyze(toDigits(last.digits));
     return { ...blankView(n), phase: 'done', digits: a.digits, locked: n, mats: finalMats(a), hits: a.hits, rarity: a.rarity, tier: a.tier };
 }
-export function useGame(mode, saveKey) {
+export function useGame(mode, saveKey, active = true) {
     const [save, setSave] = useState(() => loadSave(mode, saveKey));
     const [view, setView] = useState(() => restoredView(save));
     const [busy, setBusy] = useState(false);
@@ -224,7 +225,8 @@ export function useGame(mode, saveKey) {
         setBusy(true);
         const s = saveRef.current;
         const api = stage.current;
-        const n = chosen ? chosen.digits.length : digitsOf(s);
+        const natural = !chosen && !forceRef.current;
+        const n = chosen ? chosen.digits.length : Math.min(12, digitsOf(s) + cardExtraDigits(s));
         const charged = isCharged(s);
         // A forged roll is consumed by the next roll only.
         const forcing = forceRef.current;
@@ -238,13 +240,23 @@ export function useGame(mode, saveKey) {
             setForcedMutation(null);
         // The sky can lend this roll a mutation. It multiplies luck only, so the
         // digits (and therefore the leaderboard) are still honestly rolled.
-        const mutation = queuedMutation ?? (chosen || forcing ? null : rollMutation(currentWeather()));
-        const luck = effectiveLuck(s) * (mutation?.luck ?? 1);
-        const res = chosen ?? (forcing
+        const weather = currentWeather();
+        const mutation = queuedMutation ?? (natural ? rollMutation(weather, Math.random, cardMutationScale(s)) : null);
+        const luck = effectiveLuck(s) * (mutation?.luck ?? 1) * (natural ? cardLuckMult(s, weather) : 1);
+        let res = chosen ?? (forcing
             ? forcing.n === n
                 ? forcing.analysis
                 : forgeTier(n, forcing.tier).analysis
             : rollBest(n, luck, loadedDice(s)));
+        // SECOND CHANCE: one free redraw when a natural number finds no pattern.
+        let secondChance = false;
+        if (natural && cardRerollsJunk(s) && res.hits.length === 0) {
+            const again = rollBest(n, luck, loadedDice(s));
+            if (again.rarity > res.rarity) {
+                res = again;
+                secondChance = true;
+            }
+        }
         const sp = speedOf(s);
         const id = ++rollId.current;
         const showy = () => !skipRef.current;
@@ -363,6 +375,10 @@ export function useGame(mode, saveKey) {
         // 4. Reveal and pay out.
         const before = saveRef.current;
         const { next, news } = applyRoll(before, res, charged);
+        if (secondChance)
+            news.notes.push('SECOND CHANCE');
+        if (natural && n > digitsOf(s))
+            news.notes.push('SLOT MACHINE +1 DIGIT');
         commit(next);
         const flags = [];
         if (news.newBest)
@@ -655,11 +671,34 @@ export function useGame(mode, saveKey) {
         if (!muted)
             sfx.ui();
     }, [commit]);
+    /** Buy and open a merchant pack. Returns the reveal, or an error string. */
+    const buyPack = useCallback((packId) => {
+        const result = openPack(saveRef.current, packId);
+        if (result.error) {
+            sfx.deny();
+            return result;
+        }
+        commit(result.next);
+        sfx.claim();
+        return result;
+    }, [commit]);
+    const equip = useCallback((id) => {
+        const next = equipCardInSave(saveRef.current, id);
+        if (next === saveRef.current) {
+            sfx.deny();
+            return false;
+        }
+        commit(next);
+        sfx.ui();
+        return true;
+    }, [commit]);
     // Mount: sync audio, set up keyboard and cleanup.
     useEffect(() => {
         alive.current = true;
         sfx.muted = saveRef.current.muted;
         const onKey = (e) => {
+            if (!active)
+                return;
             const t = e.target;
             if (t && t.closest('button, a, input, textarea, select, [role="tab"]'))
                 return;
@@ -683,7 +722,7 @@ export function useGame(mode, saveKey) {
             pending.current?.();
             busyRef.current = false;
         };
-    }, []);
+    }, [active]);
     return {
         save,
         view,
@@ -707,6 +746,8 @@ export function useGame(mode, saveKey) {
         claimDaily,
         toggleAuto,
         toggleMute,
+        buyPack,
+        equipCard: equip,
         dismissToast,
     };
 }

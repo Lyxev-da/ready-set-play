@@ -10,6 +10,7 @@
 @import "tw-animate-css";
 @import "./arcade/arcade.css";
 @import "./arcade/mutationSkins.css";
+@import "./arcade/merchant.css";
 
 @custom-variant dark (&:is(.dark *));
 

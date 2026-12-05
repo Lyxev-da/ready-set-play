@@ -108,8 +108,8 @@ function decorateMutation(weather, chosen) {
     };
 }
 
-export function rollMutation(weather = weatherFor(), rng = Math.random) {
-    if (!weather || rng() >= weather.mutationChance)
+export function rollMutation(weather = weatherFor(), rng = Math.random, chanceScale = 1) {
+    if (!weather || rng() >= Math.min(1, weather.mutationChance * chanceScale))
         return null;
     const total = weather.mutations.reduce((sum, m) => sum + m.weight, 0);
     let pick = rng() * total;

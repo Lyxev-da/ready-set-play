@@ -676,6 +676,10 @@ function AdminPanel({ save, account, forced, forceNote, onAdminAction, onForce, 
           <PixelIcon name="check" size={3}/>
           <span><b>MARK ALL QUESTS CLAIMED</b><small>Clears every quest badge without paying rewards.</small></span>
         </Button>
+        <Button variant="arcade" size="arcade" type="button" className="admin-tool" onClick={() => onAdminAction('cards')}>
+          <PixelIcon name="book" size={3}/>
+          <span><b>UNLOCK ALL CARDS</b><small>Grants the full merchant collection. Equipped slots are kept.</small></span>
+        </Button>
       </div>
       <Button variant="arcade" size="arcade" type="button" className="btn btn-sm admin-danger" onClick={() => onAdminAction('reset')}>
         <PixelIcon name="close" size={2}/> RESET THE ACTIVE RUN

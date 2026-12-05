@@ -7,9 +7,11 @@ import { reportBest, syncBoard } from '../game/board';
 import { Hud, Toasts } from './Hud';
 import { Stage } from './Stage';
 import { Panel } from './Panel';
+import { Merchant } from './Merchant';
 export function Game({ mode, account, onExit, }) {
     const profileKey = modeKey(account, mode);
-    const game = useGame(mode, profileKey);
+    const [screen, setScreen] = useState('game');
+    const game = useGame(mode, profileKey, screen === 'game');
     const [tab, setTab] = useState('shop');
     const [open, setOpen] = useState(false);
     const [notice, setNotice] = useState('');
@@ -97,7 +99,10 @@ export function Game({ mode, account, onExit, }) {
     useEffect(() => {
         const onKey = (e) => {
             if (e.key === 'Escape') {
-                setOpen(false);
+                if (screen === 'merchant')
+                    setScreen('game');
+                else
+                    setOpen(false);
                 return;
             }
             // Ctrl+M / Cmd+M jumps straight to the developer tools.
@@ -113,7 +118,7 @@ export function Game({ mode, account, onExit, }) {
         };
         window.addEventListener('keydown', onKey);
         return () => window.removeEventListener('keydown', onKey);
-    }, []);
+    }, [screen]);
     // The local testing panel is available to every profile once unlocked.
     const forceAction = useCallback(async (tier) => {
         if (!canDev)
@@ -139,12 +144,27 @@ export function Game({ mode, account, onExit, }) {
         sfx.ui();
         game.rollInfinityNumber();
     }, [game, canDev]);
+    const openMerchant = useCallback(() => {
+        if (game.busy)
+            return;
+        if (game.save.autoOn)
+            game.toggleAuto();
+        setOpen(false);
+        sfx.ui();
+        setScreen('merchant');
+    }, [game]);
+    const closeMerchant = useCallback(() => {
+        sfx.ui();
+        setScreen('game');
+    }, []);
     const { roll } = game;
     const onRoll = useCallback(() => roll.current(), [roll]);
     return (<div className="app">
       <Hud save={game.save} accountName={profileName} isAdmin={isAdmin} onGift={game.claimDaily} onMute={game.toggleMute} onMode={onExit} onSky={() => openTab('sky')}/>
       <main className="main">
-        <Stage view={game.view} save={game.save} busy={game.busy} canNudge={canNudge(game.save)} api={game.stage} onRoll={onRoll} onNudge={(i) => void game.nudge(i)} onAuto={game.toggleAuto} onShop={() => openTab('shop')}/>
+        {screen === 'merchant'
+            ? <Merchant save={game.save} onClose={closeMerchant} onBuyPack={game.buyPack} onEquipCard={game.equipCard}/>
+            : <Stage view={game.view} save={game.save} busy={game.busy} canNudge={canNudge(game.save)} api={game.stage} onRoll={onRoll} onNudge={(i) => void game.nudge(i)} onAuto={game.toggleAuto} onShop={() => openTab('shop')} onMerchant={openMerchant}/>}
         <Panel save={game.save} tab={tab} open={open} account={account} isAdmin={isAdmin} canDev={canDev} saveNotice={notice} onTab={pickTab} onClose={() => setOpen(false)} onBuy={game.buy} onEvolve={game.evolve} onClaim={game.claim} onSwitchMode={onExit} onExportSave={exportSaveFile} onImportSave={importSaveFile} onMute={game.toggleMute} onToggleFx={game.toggleFx} onAdminAction={adminAction} forced={game.forced} forceNote={forceNote} onForce={forceAction} forcedMutation={game.forcedMutation} mutationNote={mutationNote} onForceMutation={mutationAction} onRollBest={rollBest} onRollInfinity={rollInfinity}/>
       </main>
       <Toasts toasts={game.toasts} onPick={onToast}/>
