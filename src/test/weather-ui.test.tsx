@@ -1,10 +1,14 @@
-import { afterEach, describe, expect, it } from 'vitest';
-import { cleanup, render, screen } from '@testing-library/react';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { Hud } from '../arcade/components/Hud';
 import { Panel } from '../arcade/components/Panel';
 import { fresh } from '../arcade/game/state';
+import { setWeatherOverride } from '../arcade/game/weather';
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  setWeatherOverride(null);
+});
 
 describe('weather UI', () => {
   it('shows the live sky chip in the HUD', () => {
@@ -46,11 +50,51 @@ describe('weather UI', () => {
         forced={null}
         forceNote=""
         onForce={() => {}}
+        forcedMutation={null}
+        mutationNote=""
+        onForceMutation={() => {}}
       />,
     );
     expect(screen.getByText('CURRENT SKY')).not.toBeNull();
     expect(screen.getByText(/MUTATIONS/)).not.toBeNull();
     expect(screen.queryByText(/FORECAST/)).toBeNull();
     expect(screen.getByText(/% MUTATION CHANCE\./)).not.toBeNull();
+  });
+
+  it('lets an admin lock Supernova and arm Big Bang for the next roll', () => {
+    const onForceMutation = vi.fn();
+    render(
+      <Panel
+        save={fresh('normal')}
+        tab="admin"
+        open
+        account={{ id: 'admin-test', name: 'zzzk', role: 'admin', createdAt: 1 }}
+        isAdmin
+        saveNotice=""
+        onTab={() => {}}
+        onClose={() => {}}
+        onBuy={() => {}}
+        onEvolve={() => {}}
+        onClaim={() => {}}
+        onSwitchMode={() => {}}
+        onExportSave={() => {}}
+        onImportSave={() => {}}
+        onMute={() => {}}
+        onToggleFx={() => {}}
+        onAdminAction={() => {}}
+        forced={null}
+        forceNote=""
+        onForce={() => {}}
+        forcedMutation={null}
+        mutationNote=""
+        onForceMutation={onForceMutation}
+      />,
+    );
+    fireEvent.change(screen.getByLabelText('Admin weather'), { target: { value: 'supernova' } });
+    fireEvent.change(screen.getByLabelText('Admin next roll mutation'), { target: { value: 'bigbang' } });
+    fireEvent.click(screen.getByRole('button', { name: 'ARM NEXT ROLL' }));
+    expect(onForceMutation).toHaveBeenCalledWith('supernova', 'bigbang');
+    expect(screen.getByText('BIG BANG', { exact: true })).not.toBeNull();
+    expect(screen.getByText('×20 LUCK', { exact: true })).not.toBeNull();
   });
 });

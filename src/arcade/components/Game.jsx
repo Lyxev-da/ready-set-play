@@ -14,6 +14,7 @@ export function Game({ mode, account, onExit, }) {
     const [open, setOpen] = useState(false);
     const [notice, setNotice] = useState('');
     const [forceNote, setForceNote] = useState('');
+    const [mutationNote, setMutationNote] = useState('');
     const isAdmin = isDevAccount(account);
     const profileName = account?.name ?? 'GUEST';
     // Global leaderboard: reserve the name and pull the board when a session starts...
@@ -105,13 +106,19 @@ export function Game({ mode, account, onExit, }) {
         sfx.ui();
         setForceNote(game.forceNext(tier));
     }, [game, isAdmin]);
+    const mutationAction = useCallback((weatherId, mutationId) => {
+        if (!isAdmin)
+            return;
+        sfx.ui();
+        setMutationNote(game.forceNextMutation(weatherId, mutationId));
+    }, [game, isAdmin]);
     const { roll } = game;
     const onRoll = useCallback(() => roll.current(), [roll]);
     return (<div className="app">
       <Hud save={game.save} accountName={profileName} isAdmin={isAdmin} onGift={game.claimDaily} onMute={game.toggleMute} onMode={onExit} onSky={() => openTab('sky')}/>
       <main className="main">
         <Stage view={game.view} save={game.save} busy={game.busy} canNudge={canNudge(game.save)} api={game.stage} onRoll={onRoll} onNudge={(i) => void game.nudge(i)} onAuto={game.toggleAuto} onShop={() => openTab('shop')}/>
-        <Panel save={game.save} tab={tab} open={open} account={account} isAdmin={isAdmin} saveNotice={notice} onTab={pickTab} onClose={() => setOpen(false)} onBuy={game.buy} onEvolve={game.evolve} onClaim={game.claim} onSwitchMode={onExit} onExportSave={exportSaveFile} onImportSave={importSaveFile} onMute={game.toggleMute} onToggleFx={game.toggleFx} onAdminAction={adminAction} forced={game.forced} forceNote={forceNote} onForce={forceAction}/>
+        <Panel save={game.save} tab={tab} open={open} account={account} isAdmin={isAdmin} saveNotice={notice} onTab={pickTab} onClose={() => setOpen(false)} onBuy={game.buy} onEvolve={game.evolve} onClaim={game.claim} onSwitchMode={onExit} onExportSave={exportSaveFile} onImportSave={importSaveFile} onMute={game.toggleMute} onToggleFx={game.toggleFx} onAdminAction={adminAction} forced={game.forced} forceNote={forceNote} onForce={forceAction} forcedMutation={game.forcedMutation} mutationNote={mutationNote} onForceMutation={mutationAction}/>
       </main>
       <Toasts toasts={game.toasts} onPick={onToast}/>
     </div>);

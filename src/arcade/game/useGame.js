@@ -4,7 +4,7 @@ import { forgeTier } from './forge';
 import { applyDaily, applyNudge, applyRoll, CHARM_ROLLS, dailyReady, digitsOf, effectiveLuck, applyDevGrant, autoDelay, evolveUpgrade, canNudge, isCharged, isUpgradeAvailable, loadedDice, loadSave, questDone, QUESTS, questsNewlyDone, speedOf, storeSave, UPGRADES, } from './state';
 import { sfx } from './sfx';
 import { fmt } from './format';
-import { currentWeather, rollMutation } from './weather';
+import { currentWeather, mutationById, rollMutation, weatherById } from './weather';
 const IDLE_LIGHT = '#ff9a55';
 /** How long auto-roll lingers on a result, per tier. */
 const HOLD = [420, 620, 950, 1500, 2600, 3600, 4600, 5600, 6600, 7200, 8000, 8800];
@@ -54,6 +54,9 @@ export function useGame(mode, saveKey) {
     // Dev forge: the next roll is forged onto this tier, then the forge switches off.
     const [forcedTier, setForcedTier] = useState(null);
     const forceRef = useRef(null);
+    // Admin weather mutation: consumed by exactly one roll, including a forged roll.
+    const [forcedMutation, setForcedMutation] = useState(null);
+    const mutationRef = useRef(null);
     const saveRef = useRef(save);
     const stage = useRef({ fx: null, tilePos: () => [0.5, 0.4], shake: () => { } });
     const busyRef = useRef(false);
@@ -228,9 +231,14 @@ export function useGame(mode, saveKey) {
         forceRef.current = null;
         if (forcing)
             setForcedTier(null);
+        // An admin mutation is consumed here, even when a rarity forge is also armed.
+        const queuedMutation = mutationRef.current;
+        mutationRef.current = null;
+        if (queuedMutation)
+            setForcedMutation(null);
         // The sky can lend this roll a mutation. It multiplies luck only, so the
         // digits (and therefore the leaderboard) are still honestly rolled.
-        const mutation = chosen || forcing ? null : rollMutation(currentWeather());
+        const mutation = queuedMutation ?? (chosen || forcing ? null : rollMutation(currentWeather()));
         const luck = effectiveLuck(s) * (mutation?.luck ?? 1);
         const res = chosen ?? (forcing
             ? forcing.n === n
@@ -571,6 +579,20 @@ export function useGame(mode, saveKey) {
             ? `NEXT ROLL LOCKED TO ${name}.`
             : `${name} IS OUT OF REACH WITH ${n} DIGITS. NEXT ROLL LANDS ON ${TIERS[r.analysis.tier].name}.`;
     }, []);
+    /** Dev-only: guarantee one exact mutation on the next roll, then disarm. */
+    const forceNextMutation = useCallback((weatherId, mutationId) => {
+        if (!weatherId || !mutationId) {
+            mutationRef.current = null;
+            setForcedMutation(null);
+            return 'NEXT ROLL MUTATION CLEARED.';
+        }
+        const mutation = mutationById(weatherById(weatherId), mutationId);
+        if (!mutation)
+            return 'THAT MUTATION DOES NOT BELONG TO THIS SKY.';
+        mutationRef.current = mutation;
+        setForcedMutation(mutation);
+        return `NEXT ROLL: ${mutation.name} ×${mutation.luck} LUCK.`;
+    }, []);
     const claim = useCallback((qid) => {
         const s = saveRef.current;
         const q = QUESTS.find((x) => x.id === qid);
@@ -663,6 +685,8 @@ export function useGame(mode, saveKey) {
         replaceSave,
         forced: forcedTier,
         forceNext,
+        forcedMutation,
+        forceNextMutation,
         claim,
         claimDaily,
         toggleAuto,

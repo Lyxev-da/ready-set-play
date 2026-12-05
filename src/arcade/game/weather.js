@@ -316,7 +316,8 @@ export function weatherState(now = Date.now()) {
     return {
         now,
         slot,
-        weather: weatherForSlot(slot),
+        weather: overrideWeatherId ? weatherById(overrideWeatherId) : weatherForSlot(slot),
+        overridden: overrideWeatherId !== null,
         startsAt,
         endsAt,
         remainingMs: Math.max(0, endsAt - now),
@@ -354,6 +355,14 @@ export function rollMutation(weather = weatherFor(), rng = Math.random) {
             break;
         }
     }
+    return mutationById(weather, chosen.id);
+}
+
+/** Resolve one exact mutation for the admin panel's one-roll override. */
+export function mutationById(weather, id) {
+    const chosen = weather?.mutations.find((m) => m.id === id);
+    if (!weather || !chosen)
+        return null;
     return {
         ...chosen,
         weatherId: weather.id,
@@ -372,7 +381,19 @@ export const weatherById = (id) => BY_ID.get(id) ?? WEATHERS[0];
 
 let snapshot = null;
 let timer = 0;
+let overrideWeatherId = null;
 const listeners = new Set();
+
+/**
+ * Admin-only weather lock. Null returns every screen and roll to the world clock.
+ * @param {string | null} [id]
+ */
+export function setWeatherOverride(id = null) {
+    overrideWeatherId = id && BY_ID.has(id) ? id : null;
+    snapshot = weatherState();
+    listeners.forEach((listener) => listener());
+    return snapshot.weather;
+}
 
 const getSnapshot = () => {
     if (!snapshot)
@@ -407,4 +428,4 @@ function subscribe(listener) {
 export const useWeather = () => useSyncExternalStore(subscribe, getSnapshot, getSnapshot);
 
 /** Fresh sky for the roll pipeline (not the React cache). */
-export const currentWeather = (now = Date.now()) => weatherFor(now);
+export const currentWeather = (now = Date.now()) => overrideWeatherId ? weatherById(overrideWeatherId) : weatherFor(now);
